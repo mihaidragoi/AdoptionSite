@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-public class PetService(Db db){
+
+public class PetService(Db db)
+{
     public async Task<List<PetDto>> GetPets(int limit)
     {
         return await db.Pets
@@ -19,10 +21,20 @@ public class PetService(Db db){
             .ToListAsync();
     }
 
-    public async Task<List<PetDto>> GetAllPets()
+    public async Task<List<PetDto>> GetAllPets(string? query = null)
     {
-        return await db.Pets
-            .Where(p => p.AdoptedDate == null)
+        var pets = db.Pets.Where(p => p.AdoptedDate == null);
+
+        if (!string.IsNullOrWhiteSpace(query))
+        {
+            var term = query.Trim().ToLower();
+            pets = pets.Where(p =>
+                p.Name.ToLower().Contains(term)
+                || (p.Breed != null && p.Breed.ToLower().Contains(term))
+                || p.Description.ToLower().Contains(term));
+        }
+
+        return await pets
             .OrderByDescending(p => p.ShelterDate)
             .Select(p => new PetDto(
                 p.Id,

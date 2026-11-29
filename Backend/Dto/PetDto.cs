@@ -51,3 +51,18 @@ public record PetDetailsUser(
     string IsVaccinated,
     List<PetMediaUser> Media
 );
+
+public record SavePetDto(
+    string Name,
+    string Type,
+    string? Breed,
+    string Sex,
+    string Size,
+    DateOnly? BirthDate,
+    DateOnly ShelterDate,
+    DateOnly? AdoptedDate,
+    string Description,
+    string IsNeutered,
+    string IsVaccinated,
+    string? ImageUrl
+);

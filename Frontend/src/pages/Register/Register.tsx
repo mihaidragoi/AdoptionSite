@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
 import { translate } from '@/i18n/translate.ts'
+import { apiFetch } from '@/api/apiFetch'
 import { getErrorMessage } from '@/api/errors.ts'
+import Captcha from '@/components/Captcha/Captcha'
 
 import '../Login/Login.css'
 import './Register.css'
@@ -18,6 +20,9 @@ function Register() {
         password: '',
         confirmPassword: '',
     })
+    const [captchaId, setCaptchaId] = useState('')
+    const [captchaAnswer, setCaptchaAnswer] = useState('')
+    const [captchaRefresh, setCaptchaRefresh] = useState(0)
     const [error, setError] = useState<string | null>(null)
     const [loading, setLoading] = useState(false)
 
@@ -37,16 +42,17 @@ function Register() {
 
         setLoading(true)
         try {
-            const { confirmPassword, ...payload } = form
+            const { confirmPassword: _confirmPassword, ...payload } = form
 
-            const res = await fetch('/api/auth/register', {
+            const res = await apiFetch('/api/auth/register', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload),
+                body: JSON.stringify({ ...payload, captchaId, captchaAnswer }),
             })
 
             if (!res.ok) {
                 setError(await getErrorMessage(res))
+                setCaptchaRefresh((n) => n + 1)
                 return
             }
 
@@ -136,6 +142,13 @@ function Register() {
                         required
                     />
                 </label>
+
+                <Captcha
+                    value={captchaAnswer}
+                    onChange={setCaptchaAnswer}
+                    onIdChange={setCaptchaId}
+                    refreshKey={captchaRefresh}
+                />
 
                 {error && <p className='login-error'>{error}</p>}
 

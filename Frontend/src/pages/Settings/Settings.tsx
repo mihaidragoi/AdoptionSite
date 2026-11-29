@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { translate } from '@/i18n/translate'
 import { useAuth } from '@/auth/AuthContext'
 
+import { apiFetch } from '@/api/apiFetch'
 import { getErrorMessage } from '@/api/errors'
 
 import Spinner from '@/components/Spinner/Spinner'
@@ -60,7 +61,7 @@ function Settings() {
         formData.append('file', file)
 
         try {
-            const res = await fetch('/api/user/profile-picture', {
+            const res = await apiFetch('/api/user/profile-picture', {
                 method: 'PUT',
                 body: formData,
             })
@@ -84,7 +85,7 @@ function Settings() {
         setAvatarStatus(null)
 
         try {
-            const res = await fetch('/api/user/profile-picture', {
+            const res = await apiFetch('/api/user/profile-picture', {
                 method: 'DELETE',
             })
 
@@ -124,7 +125,7 @@ function Settings() {
         setProfileLoading(true)
 
         try {
-            const res = await fetch('/api/user/profile', {
+            const res = await apiFetch('/api/user/profile', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(profile),
@@ -156,7 +157,7 @@ function Settings() {
         }
 
         try {
-            const res = await fetch('/api/user/password', {
+            const res = await apiFetch('/api/user/password', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

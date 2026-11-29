@@ -2,6 +2,7 @@ import {translate} from "../../i18n/translate";
 import FavouriteItem, { type FavouriteItemData } from '@/components/FavouriteItem/FavouriteItem'
 
 import {useEffect, useState} from "react";
+import { apiFetch } from "@/api/apiFetch";
 import { getErrorMessage } from "@/api/errors";
 
 import {useCart} from "@/cart/CartContext";
@@ -50,7 +51,7 @@ function Favourite() {
 
     async function handleRemoveFromFavourites(id: string) {
         try {
-            const response = await fetch(`/api/favourites/${id}`, {
+            const response = await apiFetch(`/api/favourites/${id}`, {
                 method: 'DELETE'
             })
             if (!response.ok) {

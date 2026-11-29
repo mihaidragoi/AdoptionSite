@@ -10,6 +10,9 @@ public class Db(DbContextOptions<Db> options) : DbContext(options)
     public DbSet<Favourite> Favourites => Set<Favourite>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
 
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+
     protected override void OnModelCreating(ModelBuilder b)
     {
         b.Entity<Pet>(e =>
@@ -59,14 +62,14 @@ public class Db(DbContextOptions<Db> options) : DbContext(options)
             e.HasIndex(f => new { f.UserId, f.PetId }).IsUnique();
 
             e.HasOne(f => f.User)
-            .WithMany()
-            .HasForeignKey(f => f.UserId)
-            .OnDelete(DeleteBehavior.Cascade);
+             .WithMany()
+             .HasForeignKey(f => f.UserId)
+             .OnDelete(DeleteBehavior.Cascade);
 
             e.HasOne(f => f.Pet)
-            .WithMany()
-            .HasForeignKey(f => f.PetId)
-            .OnDelete(DeleteBehavior.Cascade);
+             .WithMany()
+             .HasForeignKey(f => f.PetId)
+             .OnDelete(DeleteBehavior.Cascade);
         });
 
         b.Entity<CartItem>(e =>
@@ -74,14 +77,39 @@ public class Db(DbContextOptions<Db> options) : DbContext(options)
             e.HasIndex(c => new { c.UserId, c.PetId }).IsUnique();
 
             e.HasOne(c => c.User)
-            .WithMany()
-            .HasForeignKey(c => c.UserId)
-            .OnDelete(DeleteBehavior.Cascade);
+             .WithMany()
+             .HasForeignKey(c => c.UserId)
+             .OnDelete(DeleteBehavior.Cascade);
 
             e.HasOne(c => c.Pet)
-            .WithMany()
-            .HasForeignKey(c => c.PetId)
-            .OnDelete(DeleteBehavior.Cascade);
+             .WithMany()
+             .HasForeignKey(c => c.PetId)
+             .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        b.Entity<Order>(e =>
+        {
+            e.Property(o => o.Status).HasConversion<string>().HasMaxLength(20);
+            e.Property(o => o.StripeSessionId).HasMaxLength(200).IsRequired();
+            e.HasIndex(o => o.StripeSessionId).IsUnique();
+
+            e.HasOne(o => o.User)
+             .WithMany()
+             .HasForeignKey(o => o.UserId)
+             .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasMany(o => o.Items)
+             .WithOne(i => i.Order)
+             .HasForeignKey(i => i.OrderId)
+             .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        b.Entity<OrderItem>(e =>
+        {
+            e.HasOne(i => i.Pet)
+             .WithMany()
+             .HasForeignKey(i => i.PetId)
+             .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

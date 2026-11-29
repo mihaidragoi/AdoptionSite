@@ -3,7 +3,9 @@ public record RegisterDto(
     string PhoneNumber,
     string Password,
     string FirstName,
-    string LastName
+    string LastName,
+    string? CaptchaId = null,
+    string? CaptchaAnswer = null
 );
 
 public record UserDto(
@@ -17,5 +19,7 @@ public record UserDto(
 
 public record LoginDto(
     string Email,
-    string Password
+    string Password,
+    string? CaptchaId = null,
+    string? CaptchaAnswer = null
 );

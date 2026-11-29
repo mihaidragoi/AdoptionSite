@@ -1,7 +1,9 @@
-public static class PetEndpoints{
+public static class PetEndpoints
+{
     private const int RecentPetsLimit = 6;
 
-    public static IEndpointRouteBuilder MapPetEndpoints(this IEndpointRouteBuilder app){
+    public static IEndpointRouteBuilder MapPetEndpoints(this IEndpointRouteBuilder app)
+    {
         var group = app.MapGroup("/api/pets");
 
         group.MapGet("/", async (PetService petService) =>
@@ -10,9 +12,9 @@ public static class PetEndpoints{
             return Results.Ok(items);
         });
 
-        group.MapGet("/all", async (PetService petService) =>
+        group.MapGet("/all", async (string? q, PetService petService) =>
         {
-            var items = await petService.GetAllPets();
+            var items = await petService.GetAllPets(q);
             return Results.Ok(items);
         });
 
@@ -26,5 +28,4 @@ public static class PetEndpoints{
 
         return app;
     }
-
 }

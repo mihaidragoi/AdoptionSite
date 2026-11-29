@@ -1,15 +1,20 @@
 import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import { translate } from '@/i18n/translate.ts'
 
 import './ViewPets.css'
 
 import PetCard, { type PetData } from '../../components/PetCard/PetCard'
+import { apiFetch } from '../../api/apiFetch'
 import { getErrorMessage } from '../../api/errors'
 import { useAuth } from '../../auth/AuthContext'
 import { useCart } from '../../cart/CartContext'
 
 function ViewPets() {
+    const [searchParams] = useSearchParams()
+    const query = searchParams.get('q')?.trim() ?? ''
+
     const [error, setError] = useState<string | null>(null)
     const [pets, setPets] = useState<PetData[]>([])
     const [loading, setLoading] = useState(true)
@@ -19,8 +24,14 @@ function ViewPets() {
 
     useEffect(() => {
         async function fetchPets() {
+            setLoading(true)
+            setError(null)
+            const url = query
+                ? `/api/pets/all?q=${encodeURIComponent(query)}`
+                : '/api/pets/all'
+
             try {
-                const response = await fetch('/api/pets/all')
+                const response = await fetch(url)
                 if (!response.ok) {
                     setError(await getErrorMessage(response))
                     return
@@ -42,7 +53,7 @@ function ViewPets() {
             }
         }
         fetchPets()
-    }, [])
+    }, [query])
 
     useEffect(() => {
         if (authLoading) return
@@ -83,7 +94,7 @@ function ViewPets() {
         }
         const isFavourite = favouritesIds.has(id)
         try {
-            const response = await fetch(`/api/favourites/${id}`, {
+            const response = await apiFetch(`/api/favourites/${id}`, {
                 method: isFavourite ? 'DELETE' : 'POST'
             })
             if (!response.ok) {
@@ -108,7 +119,16 @@ function ViewPets() {
     return (
         <div className='view-pets'>
             <div className='view-pets-title'>
-                <h1>{translate('viewPets.title')}</h1>
+                <h1>
+                    {query
+                        ? translate('viewPets.searchResults', { query })
+                        : translate('viewPets.title')}
+                </h1>
+                {query && (
+                    <Link to='/viewAllPets' style={{ display: 'inline-block', marginTop: '0.5rem' }}>
+                        {translate('viewPets.clearSearch')}
+                    </Link>
+                )}
             </div>
 
             {error && <p className='view-pets-error'>{error}</p>}

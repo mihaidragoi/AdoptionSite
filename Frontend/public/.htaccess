@@ -1,0 +1,25 @@
+# Dezactiveaza listarea directoarelor
+Options -Indexes
+
+# Blocheaza accesul direct la fisiere sensibile (config, loguri, cod sursa, fisiere ascunse)
+<FilesMatch "(^\.|\.(env|log|json|cs|csproj|sql|bak|md)$)">
+    Require all denied
+</FilesMatch>
+
+# Antete de securitate (calificativ A in Security Headers Inspector)
+<IfModule mod_headers.c>
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self'; frame-ancestors 'none'"
+    Header always set X-Frame-Options "DENY"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+# Rutare SPA (React Router)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.html [L]
+</IfModule>

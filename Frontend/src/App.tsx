@@ -10,6 +10,8 @@ import Settings from './pages/Settings/Settings.tsx'
 import AdministratorSettings from './pages/AdminSettings/AdminSettings.tsx'
 import Favourite from './pages/Favourite/Favourite.tsx'
 import Cart from './pages/Cart/Cart.tsx'
+import Orders from './pages/Orders/Orders.tsx'
+import PaymentSuccess from './pages/PaymentSuccess/PaymentSuccess.tsx'
 import ViewPets from './pages/ViewPets/ViewPets.tsx'
 import ViewPet from './pages/ViewPetDetails/ViewPet.tsx'
 
@@ -35,6 +37,8 @@ function App() {
                     <Route path="/settings" element={<Settings />} />
                     <Route path="/favourites" element={<Favourite />} />
                     <Route path="/cart" element={<Cart />} />
+                    <Route path="/orders" element={<Orders />} />
+                    <Route path="/payment/success" element={<PaymentSuccess />} />
                 </Route>
 
                 <Route element={<AdminRoute />}>

@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
+import { apiFetch, resetCsrfToken } from '@/api/apiFetch'
 
 export type User = {
     id: number
@@ -63,6 +64,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         return () => {
             clearInterval(id)
+            resetCsrfToken()
             document.removeEventListener('visibilitychange', onVisible)
         }
     }, [user])

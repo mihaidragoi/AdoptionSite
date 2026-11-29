@@ -27,7 +27,7 @@ public static class UserEndpoints
         group.MapPut("/profile-picture", async (
             ClaimsPrincipal p,
             IFormFile file,
-            FileStorageService fileStorageService) =>
+            IFileStorageService fileStorageService) =>
         {
             var id = int.Parse(p.FindFirstValue(ClaimTypes.NameIdentifier)!);
             var result = await fileStorageService.UploadProfilePicture(id, file);
@@ -36,9 +36,9 @@ public static class UserEndpoints
                 : Results.BadRequest(result.Error);
         }).DisableAntiforgery();
 
-        group.MapDelete("/profile-picture", async (
+        group.MapDelete("/profile-picture", (
             ClaimsPrincipal p,
-            FileStorageService fileStorageService) =>
+            IFileStorageService fileStorageService) =>
         {
             var id = int.Parse(p.FindFirstValue(ClaimTypes.NameIdentifier)!);
             var result = fileStorageService.DeleteProfilePicture(id);
@@ -47,17 +47,14 @@ public static class UserEndpoints
                 : Results.BadRequest(result.Error);
         });
 
-        group.MapGet("/profile-picture", async (
+        group.MapGet("/profile-picture", (
             ClaimsPrincipal p,
-            FileStorageService fileStorageService) =>
+            IFileStorageService fileStorageService) =>
         {
             var id = int.Parse(p.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var result = await fileStorageService.GetProfilePicture(id);
+            var result = fileStorageService.GetProfilePicture(id);
             return result.Ok
-                ? Results.File(
-                    result.Value.Stream,
-                    result.Value.ContentType
-                )
+                ? Results.File(result.Value.Stream, result.Value.ContentType)
                 : Results.NotFound();
         });
 

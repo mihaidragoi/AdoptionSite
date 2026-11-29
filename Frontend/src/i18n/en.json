@@ -32,25 +32,27 @@
         "viewAll": "View all pets"
     },
     "viewPets": {
-        "title": "View all pets"
+        "title": "View all pets",
+        "searchResults": "Search results for \"{{query}}\"",
+        "clearSearch": "Show all pets"
     },
     "petDetails": {
-    "type": "Type",
-    "breed": "Breed",
-    "sex": "Sex",
-    "size": "Size",
-    "age": "Age",
-    "birthDate": "Birth date",
-    "shelterDate": "Shelter date",
-    "neutered": "Neutered",
-    "vaccinated": "Vaccinated",
-    "about": "About"
+        "type": "Type",
+        "breed": "Breed",
+        "sex": "Sex",
+        "size": "Size",
+        "age": "Age",
+        "birthDate": "Birth date",
+        "shelterDate": "Shelter date",
+        "neutered": "Neutered",
+        "vaccinated": "Vaccinated",
+        "about": "About"
     },
     "enums": {
-    "type": { "Dog": "Dog", "Cat": "Cat" },
-    "sex": { "Male": "Male", "Female": "Female" },
-    "size": { "Small": "Small", "Medium": "Medium", "Large": "Large" },
-    "yesNo": { "Yes": "Yes", "No": "No", "Unknown": "Unknown" }
+        "type": { "Dog": "Dog", "Cat": "Cat", "Rabbit": "Rabbit", "Bird": "Bird", "Other": "Other" },
+        "sex": { "Male": "Male", "Female": "Female" },
+        "size": { "Small": "Small", "Medium": "Medium", "Large": "Large" },
+        "yesNo": { "Yes": "Yes", "No": "No", "Unknown": "Unknown" }
     },
     "age": {
         "months_one": "{{count}} month",
@@ -75,6 +77,7 @@
         "cart": "Cart",
         "greeting": "Hello, {{name}}!",
         "logout": "Log out",
+        "orders": "Orders",
         "settings": "Settings",
         "administratorSettings": "Administrator Settings"
     },
@@ -102,7 +105,36 @@
         "title": "Your cart",
         "empty": "Your cart is empty.",
         "remove": "Remove",
-        "age": "Age"
+        "age": "Age",
+        "total": "Total adoption fee",
+        "checkout": "Pay & Adopt",
+        "redirecting": "Redirecting to payment..."
+    },
+    "captcha": {
+        "label": "Security code",
+        "alt": "CAPTCHA verification image",
+        "placeholder": "Enter the 5 characters",
+        "refresh": "New code"
+    },
+    "payment": {
+        "confirming": "Confirming your payment...",
+        "successTitle": "Adoption confirmed!",
+        "successMessage": "Thank you! Your payment was processed and the pet adoption is complete.",
+        "errorTitle": "Payment could not be confirmed",
+        "backHome": "Back to home",
+        "viewOrders": "View orders",
+        "backCart": "Back to cart"
+    },
+    "orders": {
+        "title": "Orders",
+        "myOrders": "My orders",
+        "allOrders": "All orders",
+        "empty": "No orders yet.",
+        "orderNumber": "Order #{{id}}",
+        "status": {
+            "Paid": "Paid",
+            "Cancelled": "Cancelled"
+        }
     },
     "favourite": {
         "title": "Your favourites",
@@ -112,15 +144,21 @@
         "loading": "Loading..."
     },
     "admin": {
-    "name": "Name",
-    "type": "Type",
-    "shelterDate": "Shelter date",
-    "status": "Status",
-    "adopted": "Adopted",
-    "available": "Available",
-    "delete": "Delete",
-    "edit": "Edit",
-    "addPet": "Add pet"
+        "name": "Name",
+        "type": "Type",
+        "shelterDate": "Shelter date",
+        "adoptedDate": "Adopted date",
+        "status": "Status",
+        "adopted": "Adopted",
+        "available": "Available",
+        "delete": "Delete",
+        "edit": "Edit",
+        "addPet": "Add pet",
+        "editPet": "Edit pet",
+        "imageUrl": "Cover image URL",
+        "save": "Save",
+        "cancel": "Cancel",
+        "confirmDelete": "Are you sure you want to delete {{name}}?"
     },
     "errors": {
         "BadEmail": "The email address is not valid.",
@@ -136,11 +174,20 @@
         "WrongPassword": "The current password is incorrect.",
         "SamePassword": "The new password must be different from the current one.",
         "AlreadyInCart": "This pet is already in the cart.",
-        "PetNotFound": "The pet was not found.", 
+        "PetNotFound": "The pet was not found.",
         "PetAlreadyAdopted": "The pet has already been adopted.",
         "NotInCart": "The pet is not in the cart.",
         "AlreadyInFavourites": "This pet is already in favourites.",
         "NotInFavourites": "This pet is not in favourites.",
-        "MustBeLoggedIn": "You must be logged in to perform this action."
+        "MustBeLoggedIn": "You must be logged in to perform this action.",
+        "CaptchaFailed": "The security code is incorrect or expired.",
+        "InvalidCsrfToken": "Your session token expired. Please try again.",
+        "BadFileSize": "File size must be under 12 MB.",
+        "BadFileFormat": "Only .jpg, .jpeg, and .png files are allowed.",
+        "InvalidImage": "The uploaded file is not a valid or safe image.",
+        "CartEmpty": "Your cart is empty.",
+        "PaymentFailed": "Payment could not be started. Please try again.",
+        "PaymentNotCompleted": "The payment was not completed.",
+        "BadPetData": "Please fill in all required pet details."
     }
 }

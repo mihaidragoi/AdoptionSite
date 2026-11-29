@@ -1,57 +1,107 @@
-
-using Microsoft.EntityFrameworkCore;
-
-public class FileStorageService(Db db, IWebHostEnvironment environment)
+public class FileStorageService(Db db, IWebHostEnvironment environment) : IFileStorageService
 {
-    private readonly string _uploadPath = Path.Combine(
-        environment.ContentRootPath,
-        "uploads"
-    );
+    // Nu permitem fisiere mai mari de 12 MB.
+    public const long MaxFileSize = 12 * 1024 * 1024;
 
-    private string ProfilePicturesPath => Path.Combine(
-        _uploadPath,
-        "profile_pictures"
-    );
+    // Doar extensiile aprobate sunt acceptate.
+    public static readonly string[] AllowedExtensions = [".jpg", ".jpeg", ".png"];
+
+    private readonly string _folder = Path.Combine(environment.ContentRootPath, "uploads", "profile_pictures");
+
+    public static string? ValidateFile(string fileName, long length)
+    {
+        if (length == 0 || length > MaxFileSize)
+            return "BadFileSize";
+
+        var extension = Path.GetExtension(fileName).ToLowerInvariant();
+        if (!AllowedExtensions.Contains(extension))
+            return "BadFileFormat";
+
+        return null;
+    }
+
+    // Protectie impotriva steganografiei si a fisierelor falsificate:
+    // 1. Verificam "magic bytes" (semnatura binara reala JPEG / PNG).
+    // 2. Verificam sa nu existe date ascunse lipite dupa marker-ul de final al imaginii
+    //    (FF D9 pentru JPEG, chunk-ul IEND pentru PNG).
+    // 3. Verificam sa nu contina tag-uri de script ascunse in metadate/comentarii.
+    public static bool IsSafeImage(byte[] data, string extension)
+    {
+        if (data.Length < 12)
+            return false;
+
+        if (extension is ".jpg" or ".jpeg")
+        {
+            var validHeader = data[0] == 0xFF && data[1] == 0xD8 && data[2] == 0xFF;
+            var endIndex = FindLastSequence(data, [0xFF, 0xD9]);
+            if (!validHeader || endIndex < 0 || endIndex + 2 < data.Length)
+                return false;
+        }
+        else if (extension == ".png")
+        {
+            byte[] pngHeader = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+            byte[] iend = [0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82];
+
+            var validHeader = data.AsSpan(0, 8).SequenceEqual(pngHeader);
+            var endIndex = FindLastSequence(data, iend);
+            if (!validHeader || endIndex < 0 || endIndex + iend.Length < data.Length)
+                return false;
+        }
+        else
+        {
+            return false;
+        }
+
+        var text = System.Text.Encoding.Latin1.GetString(data);
+        if (text.Contains("<script", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("<?php", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        return true;
+    }
+
+    private static int FindLastSequence(byte[] data, byte[] pattern)
+    {
+        for (var i = data.Length - pattern.Length; i >= 0; i--)
+        {
+            if (data.AsSpan(i, pattern.Length).SequenceEqual(pattern))
+                return i;
+        }
+        return -1;
+    }
 
     public async Task<Result<bool>> UploadProfilePicture(int userId, IFormFile file)
     {
-        var user = await db.Users.FindAsync(userId);
-
-        if (user is null)
+        if (await db.Users.FindAsync(userId) is null)
             return Result<bool>.Failure("UserNotFound");
 
-        if (file.Length == 0 || file.Length > 5 * 1024 * 1024)
-            return Result<bool>.Failure("BadFileSize");
+        var error = ValidateFile(file.FileName, file.Length);
+        if (error is not null)
+            return Result<bool>.Failure(error);
 
         var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
 
-        if (extension is not ".jpg" and not ".jpeg" and not ".png")
-            return Result<bool>.Failure("BadFileFormat");
+        using var ms = new MemoryStream();
+        await file.CopyToAsync(ms);
+        var bytes = ms.ToArray();
 
-        Directory.CreateDirectory(ProfilePicturesPath);
+        if (!IsSafeImage(bytes, extension))
+            return Result<bool>.Failure("InvalidImage");
 
+        Directory.CreateDirectory(_folder);
         DeleteProfilePicture(userId);
 
-        var filePath = Path.Combine(
-            ProfilePicturesPath,
-            $"{userId}{extension}"
-        );
-
-        await using var stream = new FileStream(filePath, FileMode.Create);
-        await file.CopyToAsync(stream);
+        var filePath = Path.Combine(_folder, $"{userId}{extension}");
+        await File.WriteAllBytesAsync(filePath, bytes);
 
         return Result<bool>.Success(true);
     }
 
     public Result<bool> DeleteProfilePicture(int userId)
     {
-        foreach (var extension in new[] { ".jpg", ".jpeg", ".png" })
+        foreach (var ext in AllowedExtensions)
         {
-            var path = Path.Combine(
-                ProfilePicturesPath,
-                $"{userId}{extension}"
-            );
-
+            var path = Path.Combine(_folder, $"{userId}{ext}");
             if (File.Exists(path))
                 File.Delete(path);
         }
@@ -59,37 +109,16 @@ public class FileStorageService(Db db, IWebHostEnvironment environment)
         return Result<bool>.Success(true);
     }
 
-    public async Task<Result<(Stream Stream, string ContentType)>> GetProfilePicture(int userId)
+    public Result<(Stream Stream, string ContentType)> GetProfilePicture(int userId)
     {
-        var user = await db.Users.FindAsync(userId);
-
-        if (user is null)
-            return Result<(Stream, string)>.Failure("UserNotFound");
-
-        foreach (var extension in new[] { ".jpg", ".jpeg", ".png" })
+        foreach (var ext in AllowedExtensions)
         {
-            var path = Path.Combine(
-                ProfilePicturesPath,
-                $"{userId}{extension}"
-            );
-
+            var path = Path.Combine(_folder, $"{userId}{ext}");
             if (!File.Exists(path))
                 continue;
 
-            var contentType = extension switch
-            {
-                ".jpg" or ".jpeg" => "image/jpeg",
-                ".png" => "image/png",
-                _ => "application/octet-stream"
-            };
-
-            var stream = new FileStream(
-                path,
-                FileMode.Open,
-                FileAccess.Read,
-                FileShare.Read
-            );
-
+            var contentType = ext == ".png" ? "image/png" : "image/jpeg";
+            Stream stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
             return Result<(Stream, string)>.Success((stream, contentType));
         }
 

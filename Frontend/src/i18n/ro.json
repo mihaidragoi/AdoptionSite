@@ -32,25 +32,27 @@
         "viewAll": "Vezi toate animalele"
     },
     "viewPets": {
-        "title": "Vezi toate animalele"
+        "title": "Vezi toate animalele",
+        "searchResults": "Rezultate pentru \"{{query}}\"",
+        "clearSearch": "Vezi toate animalele"
     },
     "petDetails": {
-    "type": "Tip",
-    "breed": "Rasă",
-    "sex": "Sex",
-    "size": "Mărime",
-    "age": "Vârstă",
-    "birthDate": "Data nașterii",
-    "shelterDate": "Data adăpostirii",
-    "neutered": "Sterilizat",
-    "vaccinated": "Vaccinat",
-    "about": "Despre"
+        "type": "Tip",
+        "breed": "Rasă",
+        "sex": "Sex",
+        "size": "Mărime",
+        "age": "Vârstă",
+        "birthDate": "Data nașterii",
+        "shelterDate": "Data adăpostirii",
+        "neutered": "Sterilizat",
+        "vaccinated": "Vaccinat",
+        "about": "Despre"
     },
     "enums": {
-    "type": { "Dog": "Câine", "Cat": "Pisică" },
-    "sex": { "Male": "Mascul", "Female": "Femelă" },
-    "size": { "Small": "Mic", "Medium": "Mediu", "Large": "Mare" },
-    "yesNo": { "Yes": "Da", "No": "Nu", "Unknown": "Necunoscut" }
+        "type": { "Dog": "Câine", "Cat": "Pisică", "Rabbit": "Iepure", "Bird": "Pasăre", "Other": "Altul" },
+        "sex": { "Male": "Mascul", "Female": "Femelă" },
+        "size": { "Small": "Mic", "Medium": "Mediu", "Large": "Mare" },
+        "yesNo": { "Yes": "Da", "No": "Nu", "Unknown": "Necunoscut" }
     },
     "age": {
         "months_one": "{{count}} lună",
@@ -77,6 +79,7 @@
         "cart": "Coș",
         "greeting": "Bună, {{name}}!",
         "logout": "Deconectare",
+        "orders": "Comenzi",
         "settings": "Setări",
         "administratorSettings": "Setări Administrator"
     },
@@ -100,11 +103,40 @@
         "removePicture": "Șterge poza",
         "passwordMismatch": "Parolele noi nu coincid"
     },
-    "cart":{
+    "cart": {
         "title": "Coșul tău",
         "empty": "Coșul tău este gol.",
         "remove": "Șterge",
-        "age": "Vârstă"
+        "age": "Vârstă",
+        "total": "Total taxă de adopție",
+        "checkout": "Plătește și adoptă",
+        "redirecting": "Se redirecționează către plată..."
+    },
+    "captcha": {
+        "label": "Cod de securitate",
+        "alt": "Imagine de verificare CAPTCHA",
+        "placeholder": "Introdu cele 5 caractere",
+        "refresh": "Cod nou"
+    },
+    "payment": {
+        "confirming": "Se confirmă plata...",
+        "successTitle": "Adopție confirmată!",
+        "successMessage": "Îți mulțumim! Plata a fost procesată și adopția a fost finalizată.",
+        "errorTitle": "Plata nu a putut fi confirmată",
+        "backHome": "Înapoi acasă",
+        "viewOrders": "Vezi comenzile",
+        "backCart": "Înapoi la coș"
+    },
+    "orders": {
+        "title": "Comenzi",
+        "myOrders": "Comenzile mele",
+        "allOrders": "Toate comenzile",
+        "empty": "Nu există comenzi momentan.",
+        "orderNumber": "Comanda #{{id}}",
+        "status": {
+            "Paid": "Plătită",
+            "Cancelled": "Anulată"
+        }
     },
     "favourite": {
         "title": "Favoritele tale",
@@ -114,15 +146,21 @@
         "loading": "Se încarcă..."
     },
     "admin": {
-    "name": "Nume",
-    "type": "Tip",
-    "shelterDate": "Data adăpostirii",
-    "status": "Status",
-    "adopted": "Adoptat",
-    "available": "Disponibil",
-    "delete": "Șterge",
-    "edit": "Editează",
-    "addPet": "Adaugă animal"
+        "name": "Nume",
+        "type": "Tip",
+        "shelterDate": "Data adăpostirii",
+        "adoptedDate": "Data adopției",
+        "status": "Status",
+        "adopted": "Adoptat",
+        "available": "Disponibil",
+        "delete": "Șterge",
+        "edit": "Editează",
+        "addPet": "Adaugă animal",
+        "editPet": "Editează animal",
+        "imageUrl": "URL imagine principală",
+        "save": "Salvează",
+        "cancel": "Anulează",
+        "confirmDelete": "Sigur vrei să ștergi animalul {{name}}?"
     },
     "errors": {
         "BadEmail": "Adresa de email nu este validă.",
@@ -143,6 +181,15 @@
         "NotInCart": "Animalul nu este în coș.",
         "AlreadyInFavourites": "Acest animal este deja în favorite.",
         "NotInFavourites": "Animalul nu este în favorite.",
-        "MustBeLoggedIn": "Trebuie să fii autentificat pentru a efectua această acțiune."
+        "MustBeLoggedIn": "Trebuie să fii autentificat pentru a efectua această acțiune.",
+        "CaptchaFailed": "Codul de securitate este greșit sau a expirat.",
+        "InvalidCsrfToken": "Token-ul de securitate a expirat. Încearcă din nou.",
+        "BadFileSize": "Fișierul trebuie să aibă cel mult 12 MB.",
+        "BadFileFormat": "Sunt acceptate doar fișiere .jpg, .jpeg și .png.",
+        "InvalidImage": "Fișierul încărcat nu este o imagine validă sau sigură.",
+        "CartEmpty": "Coșul tău este gol.",
+        "PaymentFailed": "Plata nu a putut fi inițiată. Încearcă din nou.",
+        "PaymentNotCompleted": "Plata nu a fost finalizată.",
+        "BadPetData": "Completează corect toate câmpurile obligatorii ale animalului."
     }
 }

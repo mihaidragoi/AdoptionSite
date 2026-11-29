@@ -8,8 +8,7 @@ import cartIcon from '@/assets/navbar/cart.svg'
 import defaultProfilePic from '@/assets/testing/profile_pic.png'
 
 import { useAuth } from '@/auth/AuthContext'
-
-import {useCart} from "@/cart/CartContext";
+import { useCart } from "@/cart/CartContext"
 
 import './NavBar.css'
 
@@ -17,11 +16,11 @@ function NavBar() {
     const { user, logout, profilePicVersion } = useAuth()
     const navigate = useNavigate()
     const [menuOpen, setMenuOpen] = useState(false)
+    const [searchQuery, setSearchQuery] = useState('')
     const menuRef = useRef<HTMLDivElement>(null)
 
     const [profilePic, setProfilePic] = useState(defaultProfilePic)
-
-    const {count} = useCart()
+    const { count } = useCart()
 
     useEffect(() => {
         if (!user) {
@@ -58,10 +57,24 @@ function NavBar() {
         navigate('/login')
     }
 
+    function handleSearchKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+        if (e.key !== 'Enter') return
+        const q = searchQuery.trim()
+        navigate(q ? `/viewAllPets?q=${encodeURIComponent(q)}` : '/viewAllPets')
+    }
+
     return (
         <div className="main-nav-bar">
             <Link to='/' className='logo'>Pet Alliance</Link>
-            <input className='nav-search' placeholder={translate('navbar.search')} />
+            <input
+                type='search'
+                className='nav-search'
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={handleSearchKeyDown}
+                placeholder={translate('navbar.search')}
+                aria-label={translate('navbar.search')}
+            />
 
             <div className='account-bar'>
                 {user ? (
@@ -87,6 +100,15 @@ function NavBar() {
 
                         {menuOpen && (
                             <div className='nav-menu' role='menu'>
+                                <Link
+                                    to='/orders'
+                                    className='nav-menu-item'
+                                    role='menuitem'
+                                    onClick={() => setMenuOpen(false)}
+                                >
+                                    {translate('navbar.orders')}
+                                </Link>
+
                                 <Link
                                     to='/settings'
                                     className='nav-menu-item'
@@ -130,12 +152,12 @@ function NavBar() {
                 )}
 
                 <Link to='/favourites'>
-                <img className='nav-favorite' src={favoriteIcon} alt={translate('navbar.favorites')} />
+                    <img className='nav-favorite' src={favoriteIcon} alt={translate('navbar.favorites')} />
                 </Link>
 
                 <Link to='/cart' className='nav-cart-link'>
-                <img className='nav-cart' src={cartIcon} alt={translate('navbar.cart')} />
-                {count > 0 && (
+                    <img className='nav-cart' src={cartIcon} alt={translate('navbar.cart')} />
+                    {count > 0 && (
                         <div className='nav-cart-count'>
                             {count}
                         </div>

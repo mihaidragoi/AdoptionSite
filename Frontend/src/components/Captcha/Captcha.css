@@ -1,0 +1,47 @@
+.captcha-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.captcha-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.captcha-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.captcha-image {
+    height: 48px;
+    border-radius: 8px;
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    user-select: none;
+}
+
+.captcha-refresh {
+    height: 48px;
+    width: 44px;
+    border-radius: 8px;
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    background: transparent;
+    color: inherit;
+    font-size: 1.25rem;
+    cursor: pointer;
+}
+
+.captcha-refresh:hover {
+    background: rgba(139, 170, 173, 0.15);
+}
+
+.captcha-field input {
+    padding: 0.65rem 0.8rem;
+    border-radius: 8px;
+    border: 1px solid rgba(128, 128, 128, 0.4);
+    font-size: 1rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+}

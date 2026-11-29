@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
 import { translate } from '@/i18n/translate'
+import { apiFetch, resetCsrfToken } from '@/api/apiFetch'
 import { getErrorMessage } from '@/api/errors.ts'
+import Captcha from '@/components/Captcha/Captcha'
 
 import { useAuth } from '@/auth/AuthContext.tsx'
 
@@ -14,6 +16,9 @@ function Login() {
 
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
+    const [captchaId, setCaptchaId] = useState('')
+    const [captchaAnswer, setCaptchaAnswer] = useState('')
+    const [captchaRefresh, setCaptchaRefresh] = useState(0)
     const [error, setError] = useState<string | null>(null)
     const [loading, setLoading] = useState(false)
 
@@ -24,17 +29,19 @@ function Login() {
         setLoading(true)
 
         try {
-            const res = await fetch('/api/auth/login', {
+            const res = await apiFetch('/api/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password }),
-            }) 
+                body: JSON.stringify({ email, password, captchaId, captchaAnswer }),
+            })
 
             if (!res.ok) {
                 setError(await getErrorMessage(res))
+                setCaptchaRefresh((n) => n + 1)
                 return
             }
 
+            resetCsrfToken()
             setUser(await res.json())
             navigate('/')
         } catch {
@@ -71,6 +78,13 @@ function Login() {
                         required
                     />
                 </label>
+
+                <Captcha
+                    value={captchaAnswer}
+                    onChange={setCaptchaAnswer}
+                    onIdChange={setCaptchaId}
+                    refreshKey={captchaRefresh}
+                />
 
                 {error && <p className='login-error'>{error}</p>}
 

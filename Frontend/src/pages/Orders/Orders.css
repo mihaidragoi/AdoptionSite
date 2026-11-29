@@ -1,0 +1,169 @@
+.orders-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1rem 3rem;
+}
+
+.orders-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.orders-title {
+    margin: 0;
+    font-size: 2rem;
+}
+
+.orders-tabs {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.orders-tab {
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    background: #fff;
+    color: var(--color-text);
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.orders-tab.active {
+    background: var(--color-primary);
+    color: #fff;
+    border-color: var(--color-primary);
+}
+
+.orders-error {
+    padding: 0.75rem 1rem;
+    margin: 0 0 1rem;
+    border-radius: 6px;
+    background: rgba(220, 53, 69, 0.12);
+    color: #dc3545;
+}
+
+.orders-empty {
+    text-align: center;
+    padding: 3rem 1rem;
+    opacity: 0.7;
+}
+
+.orders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.order-card {
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid rgba(128, 128, 128, 0.25);
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.order-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+}
+
+.order-id {
+    font-size: 1.15rem;
+    margin-right: 0.75rem;
+}
+
+.order-date {
+    font-size: 0.9rem;
+    opacity: 0.7;
+}
+
+.order-user {
+    margin: 0.35rem 0 0;
+    font-size: 0.9rem;
+    color: var(--color-muted);
+}
+
+.order-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.order-status {
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.order-status-paid {
+    background: rgba(40, 167, 69, 0.15);
+    color: #1e7e34;
+}
+
+.order-status-cancelled {
+    background: rgba(220, 53, 69, 0.15);
+    color: #c0392b;
+}
+
+.order-total {
+    font-size: 1.15rem;
+}
+
+.order-items {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.order-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.order-item-image {
+    width: 64px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.order-item-name {
+    font-weight: 600;
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+.order-item-name:hover {
+    text-decoration: underline;
+}
+
+.order-item-price {
+    margin-left: auto;
+    font-weight: 600;
+    opacity: 0.85;
+}
+
+@media (max-width: 600px) {
+    .order-card-header {
+        flex-direction: column;
+    }
+
+    .order-meta {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
