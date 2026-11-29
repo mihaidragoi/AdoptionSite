@@ -84,9 +84,6 @@ function Home() {
                         ))
                     )}
                 </div>
-                <Link to='/viewAllPets' className='home-view-all'>
-                    {translate('home.viewAll')}
-                </Link>
             </div>
         </div>
     )
