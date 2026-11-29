@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { apiFetch, resetCsrfToken } from '@/api/apiFetch'
+import { resetCsrfToken } from '@/api/apiFetch'
 
 export type User = {
     id: number
