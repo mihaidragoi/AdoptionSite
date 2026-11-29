@@ -4,18 +4,18 @@ public static class OrderEndpoints
 {
     public static IEndpointRouteBuilder MapOrderEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/api/orders", async (ClaimsPrincipal p, OrderService orderService) =>
-        {
-            var userId = int.Parse(p.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var orders = await orderService.GetUserOrders(userId);
-            return Results.Ok(orders);
-        }).RequireAuthorization();
+        app.MapGet("/api/orders", async (ClaimsPrincipal user, int? page, int? pageSize, OrderService service) =>
+            Results.Ok(await service.GetOrders(user.UserId(), page, pageSize)))
+            .RequireAuthorization();
 
-        app.MapGet("/api/admin/orders", async (OrderService orderService) =>
-        {
-            var orders = await orderService.GetAllOrders();
-            return Results.Ok(orders);
-        }).RequireAuthorization(policy => policy.RequireRole("Admin"));
+        var admin = app.MapGroup("/api/admin/orders")
+            .RequireAuthorization(policy => policy.RequireRole("Admin"));
+
+        admin.MapGet("/", async (int? userId, int? page, int? pageSize, OrderService service) =>
+            Results.Ok(await service.GetOrders(userId, page, pageSize)));
+
+        admin.MapPost("/{id:int}/cancel", async (int id, OrderService service) =>
+            (await service.CancelOrder(id)).ToEmptyResponse());
 
         return app;
     }

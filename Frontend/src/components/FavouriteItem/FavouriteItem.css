@@ -7,7 +7,9 @@
     border: 1px solid rgba(128, 128, 128, 0.3);
     background: #fff;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-    transition: box-shadow 0.2s, transform 0.2s;
+    transition:
+        box-shadow 0.2s,
+        transform 0.2s;
 }
 
 .favourite-item:hover {
@@ -58,7 +60,9 @@
     padding: 0.55rem 1.1rem;
     border-radius: 8px;
     cursor: pointer;
-    transition: background 0.2s, color 0.2s;
+    transition:
+        background 0.2s,
+        color 0.2s;
 }
 
 .favourite-item-add-to-cart-button {
@@ -101,5 +105,66 @@
 
     .favourite-item-actions button {
         flex: 1;
+    }
+}
+
+.favourite-item-image-link {
+    flex-shrink: 0;
+    line-height: 0;
+}
+
+.favourite-item-image-link div.favourite-item-image {
+    background: rgba(139, 170, 173, 0.25);
+}
+
+.favourite-item-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.favourite-item-link:hover .favourite-item-name {
+    text-decoration: underline;
+}
+
+.favourite-item-description {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+.favourite-item-price {
+    font-size: 1.2rem;
+    color: var(--color-primary);
+    white-space: nowrap;
+}
+
+.favourite-item-actions {
+    align-items: stretch;
+    text-align: center;
+}
+
+.favourite-item-add-to-cart-button:disabled,
+.favourite-item-add-to-cart-button:disabled:hover {
+    border-color: #b8b8b8;
+    background: #d9d9d9;
+    color: #7a7a7a;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .favourite-item-image-link .favourite-item-image {
+        width: 100%;
+    }
+
+    .favourite-item-actions {
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .favourite-item-price {
+        flex-basis: 100%;
+        text-align: left;
     }
 }

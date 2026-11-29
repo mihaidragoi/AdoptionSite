@@ -1,20 +1,22 @@
-import { translate } from "../../i18n/translate";
+import { useEffect, useState } from 'react'
+
+import { translate } from '@/i18n/translate'
+import { toPetData, type PetData } from '@/types'
+import { apiFetch } from '@/api/apiFetch'
+import { toastConnectionError, toastResponseError } from '@/api/errors'
+import { formatPrice } from '@/utils/format'
+import { useCart } from '@/context/CartContext'
+import { toast } from '@/components/Toast/Toast'
+import CartItem from '@/components/CartItem/CartItem'
+import AppointmentPicker, { type AppointmentValue } from '@/components/AppointmentPicker/AppointmentPicker'
+
 import './Cart.css'
 
-import CartItem, { type CartItemData } from "@/components/CartItem/CartItem";
-import { useEffect, useState } from "react";
-import { apiFetch } from "@/api/apiFetch";
-import { getErrorMessage } from "@/api/errors";
-
-import { useCart } from "@/cart/CartContext";
-
-const ADOPTION_FEE_RON = 100
-
 function Cart() {
-    const [cartItems, setCartItems] = useState<CartItemData[]>([])
-    const [error, setError] = useState<string | null>(null)
+    const [items, setItems] = useState<PetData[]>([])
     const [loading, setLoading] = useState(true)
     const [paying, setPaying] = useState(false)
+    const [appointment, setAppointment] = useState<AppointmentValue>({ date: '', time: '', minutes: 30 })
     const { removeFromCart } = useCart()
 
     useEffect(() => {
@@ -22,98 +24,96 @@ function Cart() {
             try {
                 const response = await fetch('/api/cart')
                 if (!response.ok) {
-                    setError(await getErrorMessage(response))
+                    await toastResponseError(response)
                     return
                 }
-
-                const data = await response.json()
-
-                const items: CartItemData[] = data.map((item: any) => ({
-                    id: String(item.id),
-                    name: item.name,
-                    birthDate: item.birthDate,
-                    description: item.description,
-                    imageUrl: item.imageUrl
-                }))
-
-                setCartItems(items)
-            }
-            catch {
-                setError(translate('errors.NoConnection'))
-            }
-            finally {
+                const data: unknown[] = await response.json()
+                setItems(data.map(toPetData))
+            } catch {
+                toastConnectionError()
+            } finally {
                 setLoading(false)
             }
         }
         fetchCart()
     }, [])
 
-    async function handleRemoveFromCart(id: string) {
-        const errorMessage = await removeFromCart(id)
-        if (errorMessage) {
-            setError(errorMessage)
-            return
+    async function handleRemove(id: string) {
+        const item = items.find((i) => i.id === id)
+        setItems((list) => list.filter((i) => i.id !== id))
+        const ok = await removeFromCart(id, item?.name)
+        if (!ok && item) {
+            setItems((list) => (list.some((i) => i.id === id) ? list : [item, ...list]))
         }
-        setCartItems(items => items.filter(item => item.id !== id))
-        setError(null)
     }
 
     async function handleCheckout() {
-        setError(null)
+        if (!appointment.date || !appointment.time) {
+            toast.error(translate('appointment.required'))
+            return
+        }
+
         setPaying(true)
         try {
             const response = await apiFetch('/api/payments/checkout', {
-                method: 'POST'
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(appointment),
             })
             if (!response.ok) {
-                setError(await getErrorMessage(response))
+                await toastResponseError(response)
                 return
             }
             const data: { url: string } = await response.json()
-            window.location.href = data.url
+            if (data.url.startsWith('https://checkout.stripe.com/')) {
+                window.location.href = data.url
+            } else {
+                toastConnectionError()
+            }
         } catch {
-            setError(translate('errors.NoConnection'))
+            toastConnectionError()
         } finally {
             setPaying(false)
         }
     }
 
-    return (
-        <main className="cart-page">
-            <h1 className="cart-title">{translate('cart.title')}</h1>
+    const total = items.reduce((sum, item) => sum + item.price, 0)
 
-            {error && <p className="cart-error">{error}</p>}
+    return (
+        <main className='cart-page'>
+            <h1 className='cart-title'>{translate('cart.title')}</h1>
 
             {loading ? (
-                <p className="cart-loading">{translate('common.loading')}</p>
-            ) : cartItems.length === 0 ? (
-                <p className="cart-empty">{translate('cart.empty')}</p>
+                <p className='cart-loading'>{translate('common.loading')}</p>
+            ) : items.length === 0 ? (
+                <p className='cart-empty'>{translate('cart.empty')}</p>
             ) : (
-                <>
-                    <div className="cart-items">
-                        {cartItems.map((item) => (
-                            <CartItem
-                                key={item.id}
-                                item={item}
-                                onRemove={handleRemoveFromCart}
-                            />
+                <div className='cart-layout'>
+                    <div className='cart-items'>
+                        {items.map((item) => (
+                            <CartItem key={item.id} item={item} onRemove={handleRemove} />
                         ))}
                     </div>
 
-                    <div className="cart-summary">
-                        <div className="cart-summary-total">
+                    <aside className='cart-summary'>
+                        <AppointmentPicker value={appointment} onChange={setAppointment} />
+                        <div className='cart-summary-row cart-summary-divider'>
+                            <span>{translate('cart.pets', { count: items.length })}</span>
+                            <span>{formatPrice(total)}</span>
+                        </div>
+                        <div className='cart-summary-total'>
                             <span>{translate('cart.total')}</span>
-                            <strong>{cartItems.length * ADOPTION_FEE_RON} RON</strong>
+                            <strong>{formatPrice(total)}</strong>
                         </div>
                         <button
-                            className="cart-checkout-button"
+                            className='cart-checkout-button'
                             onClick={handleCheckout}
-                            disabled={paying}
+                            disabled={paying || !appointment.date || !appointment.time}
                         >
                             {paying ? translate('cart.redirecting') : translate('cart.checkout')}
                         </button>
-                    </div>
-                </>
+                    </aside>
+                </div>
             )}
         </main>
     )

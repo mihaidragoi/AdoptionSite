@@ -1,40 +1,44 @@
-import {translate} from "../../i18n/translate";
-import {formatAge} from "../../utils/FormatAge";
-import './CartItem.css'
+import { Link } from 'react-router-dom'
 
-export type CartItemData = {
-    id: string;
-    name: string;
-    birthDate: string | null;
-    description: string;
-    imageUrl: string | null;
-}
+import { translate } from '@/i18n/translate'
+import { formatAge, formatPrice } from '@/utils/format'
+import type { PetData } from '@/types'
+
+import './CartItem.css'
+import { apiUrl } from '@/api/config'
 
 type CartItemProps = {
-    item: CartItemData;
-    onRemove: (id: string) => void;
+    item: PetData
+    onRemove: (id: string) => void
 }
 
 function CartItem({ item, onRemove }: CartItemProps) {
-
     return (
-        <div className="cart-item">
-            {item.imageUrl && (
-                <img src={item.imageUrl} alt={item.name} className="cart-item-image" />
-            )}
-            <div className="cart-item-details">
-                <h3 className="cart-item-name">{item.name}</h3>
-                <p className="cart-item-description">{item.description}</p>
-                {item.birthDate && (
-                    <p className="cart-item-age">
-                        {translate('cart.age')}: {formatAge(item.birthDate)}
-                    </p>
+        <div className='cart-item'>
+            <Link to={`/pets/${item.id}`} className='cart-item-image-link' tabIndex={-1}>
+                {item.imageUrl ? (
+                    <img src={apiUrl(item.imageUrl)} alt={item.name} className='cart-item-image' />
+                ) : (
+                    <div className='cart-item-image' />
                 )}
+            </Link>
+            <div className='cart-item-details'>
+                <Link to={`/pets/${item.id}`} className='cart-item-link'>
+                    <h3 className='cart-item-name'>{item.name}</h3>
+                </Link>
+                <p className='cart-item-description'>{item.description}</p>
+                <p className='cart-item-age'>
+                    {translate('cart.age')}: {formatAge(item.birthDate)}
+                </p>
             </div>
-            <button className="cart-item-remove-button" onClick={() => onRemove(item.id)}>
-                {translate('cart.remove')}
-            </button>
+            <div className='cart-item-side'>
+                <strong className='cart-item-price'>{formatPrice(item.price)}</strong>
+                <button className='cart-item-remove-button' onClick={() => onRemove(item.id)}>
+                    {translate('cart.remove')}
+                </button>
+            </div>
         </div>
     )
 }
+
 export default CartItem

@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react'
 import './Slideshow.css'
 
 type SlideshowProps = {
-    images: string[];
-    interval?: number;
-};
+    images: string[]
+    interval?: number
+}
 
 export default function Slideshow({ images, interval = 4000 }: SlideshowProps) {
     const [current, setCurrent] = useState(0)

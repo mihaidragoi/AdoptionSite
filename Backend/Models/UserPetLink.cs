@@ -1,5 +1,3 @@
-// Clasa de baza abstracta pentru legaturile User <-> Pet (Favourite si CartItem).
-// Ambele entitati au exact aceleasi campuri, asa ca le mostenesc de aici.
 public abstract class UserPetLink
 {
     public int Id { get; set; }

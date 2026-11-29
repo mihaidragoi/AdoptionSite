@@ -1,4 +1,3 @@
-// Adauga antetele de securitate pe fiecare raspuns al API-ului (calificativ A in Security Headers Inspector).
 public class SecurityHeadersMiddleware(RequestDelegate next)
 {
     public Task InvokeAsync(HttpContext context)

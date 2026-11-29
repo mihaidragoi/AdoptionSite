@@ -2,8 +2,7 @@ export function getAgeInMonths(birthDate: Date | string, today: Date = new Date(
     const birth = new Date(birthDate)
 
     let months =
-        (today.getFullYear() - birth.getFullYear()) * 12 +
-        (today.getMonth() - birth.getMonth())
+        (today.getFullYear() - birth.getFullYear()) * 12 + (today.getMonth() - birth.getMonth())
 
     if (today.getDate() < birth.getDate()) {
         months--

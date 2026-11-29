@@ -1,26 +1,23 @@
 using Microsoft.EntityFrameworkCore;
 
-using System.Net.Mail;
-using System.Text.RegularExpressions;
-
-using Npgsql;
-
 public class AuthService(Db db)
 {
+    private static readonly string DummyHash = BCrypt.Net.BCrypt.HashPassword(Guid.NewGuid().ToString());
+
     public async Task<Result<UserDto>> RegisterUser(RegisterDto dto)
     {
-        var email = dto.Email.Trim().ToLowerInvariant();
+        var email = UserValidation.NormalizeEmail(dto.Email);
 
-        if (!MailAddress.TryCreate(email, out _) || email.Length > 254)
+        if (!UserValidation.IsValidEmail(email))
             return Result<UserDto>.Failure("BadEmail");
 
-        if (!Regex.IsMatch(dto.PhoneNumber, @"^\+[1-9]\d{7,14}$"))
+        if (!UserValidation.IsValidPhone(dto.PhoneNumber))
             return Result<UserDto>.Failure("BadPhone");
 
-        if (dto.Password.Length < 8 || dto.Password.Length > 100)
+        if (!UserValidation.IsValidPassword(dto.Password))
             return Result<UserDto>.Failure("BadPassword");
 
-        if (string.IsNullOrWhiteSpace(dto.FirstName) || string.IsNullOrWhiteSpace(dto.LastName))
+        if (!UserValidation.HasName(dto.FirstName, dto.LastName))
             return Result<UserDto>.Failure("BadName");
 
         if (await db.Users.AnyAsync(u => u.Email == email))
@@ -35,45 +32,34 @@ public class AuthService(Db db)
             PhoneNumber = dto.PhoneNumber,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password),
             FirstName = dto.FirstName.Trim(),
-            LastName = dto.LastName.Trim()        
+            LastName = dto.LastName.Trim()
         };
 
         try
         {
-            await db.Users.AddAsync(user);
+            db.Users.Add(user);
             await db.SaveChangesAsync();
         }
-        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } pg)
+        catch (DbUpdateException ex) when (ex.IsUniqueViolation())
         {
-            return Result<UserDto>.Failure(
-                pg.ConstraintName?.Contains("Email", StringComparison.OrdinalIgnoreCase) == true ? "EmailTaken" : "PhoneTaken");
+            return Result<UserDto>.Failure(ex.DuplicateContactError());
         }
 
-        return Result<UserDto>.Success(new UserDto(
-            user.Id,
-            user.Email,
-            user.PhoneNumber,
-            user.FirstName,
-            user.LastName,
-            user.Role.ToString()
-        ));
+        return Result<UserDto>.Success(UserDto.From(user));
     }
 
-    public async Task<Result<UserDto>> LoginUser(LoginDto dto)
+    public async Task<Result<User>> LoginUser(LoginDto dto)
     {
-        var email = dto.Email.Trim().ToLowerInvariant();
+        if (string.IsNullOrEmpty(dto.Email) || string.IsNullOrEmpty(dto.Password) || dto.Password.Length > 200)
+            return Result<User>.Failure("InvalidCredentials");
 
+        var email = UserValidation.NormalizeEmail(dto.Email);
         var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email);
-        if (user is null || !BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
-            return Result<UserDto>.Failure("InvalidCredentials");
 
-        return Result<UserDto>.Success(new UserDto(
-            user.Id,
-            user.Email,
-            user.PhoneNumber,
-            user.FirstName,
-            user.LastName,
-            user.Role.ToString()
-        ));
+        var passwordOk = BCrypt.Net.BCrypt.Verify(dto.Password, user?.PasswordHash ?? DummyHash);
+        if (user is null || !passwordOk)
+            return Result<User>.Failure("InvalidCredentials");
+
+        return Result<User>.Success(user);
     }
 }

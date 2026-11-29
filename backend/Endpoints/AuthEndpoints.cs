@@ -1,6 +1,5 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Antiforgery;
-using Microsoft.AspNetCore.Authentication;
 
 public static class AuthEndpoints
 {
@@ -8,59 +7,44 @@ public static class AuthEndpoints
     {
         var group = app.MapGroup("/api/auth");
 
-        group.MapPost("/register", async (RegisterDto dto, AuthService auth, CaptchaService captcha) =>
+        group.MapPost("/register", async (RegisterDto dto, AuthService auth, TurnstileService turnstile, HttpContext ctx) =>
         {
-            if (!captcha.Verify(dto.CaptchaId, dto.CaptchaAnswer))
+            if (!await turnstile.Verify(dto.TurnstileToken, ctx.Connection.RemoteIpAddress?.ToString()))
                 return Results.BadRequest("CaptchaFailed");
 
             var result = await auth.RegisterUser(dto);
             return result.Ok
                 ? Results.Created($"/api/auth/{result.Value!.Id}", result.Value)
                 : Results.BadRequest(result.Error);
-        });
+        }).RequireRateLimiting(RateLimiting.AuthPolicy);
 
-        group.MapPost("/login", async (LoginDto dto, AuthService auth, CaptchaService captcha, HttpContext ctx) =>
+        group.MapPost("/login", async (LoginDto dto, AuthService auth, TurnstileService turnstile, HttpContext ctx) =>
         {
-            if (!captcha.Verify(dto.CaptchaId, dto.CaptchaAnswer))
+            if (!await turnstile.Verify(dto.TurnstileToken, ctx.Connection.RemoteIpAddress?.ToString()))
                 return Results.BadRequest("CaptchaFailed");
 
             var result = await auth.LoginUser(dto);
             if (!result.Ok)
                 return Results.BadRequest(result.Error);
 
-            var user = result.Value!;
-            var claims = new[]
-            {
-                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(ClaimTypes.Role, user.Role)
-            };
+            await AuthCookie.SignIn(ctx, result.Value!);
+            return Results.Ok(UserDto.From(result.Value!));
+        }).RequireRateLimiting(RateLimiting.AuthPolicy);
 
-            await ctx.SignInAsync("Cookies", new ClaimsPrincipal(new ClaimsIdentity(claims, "Cookies")));
-            return Results.Ok(user);
-        });
-
-        group.MapGet("/me", async (ClaimsPrincipal p, Db db) =>
+        group.MapGet("/me", async (ClaimsPrincipal principal, Db db) =>
         {
-            var id = int.Parse(p.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var u = await db.Users.FindAsync(id);
-            return u is null
-                ? Results.Unauthorized()
-                : Results.Ok(new UserDto(u.Id, u.Email, u.PhoneNumber, u.FirstName, u.LastName, u.Role.ToString()));
+            var user = await db.Users.FindAsync(principal.UserId());
+            return user is null ? Results.Unauthorized() : Results.Ok(UserDto.From(user));
         }).RequireAuthorization();
 
         group.MapPost("/logout", async (HttpContext ctx) =>
         {
-            await ctx.SignOutAsync("Cookies");
+            await AuthCookie.SignOut(ctx);
             return Results.Ok();
         });
 
-        app.MapGet("/api/captcha", (CaptchaService captcha) => Results.Ok(captcha.Generate()));
-
         app.MapGet("/api/antiforgery/token", (IAntiforgery antiforgery, HttpContext ctx) =>
-        {
-            var tokens = antiforgery.GetAndStoreTokens(ctx);
-            return Results.Ok(new { token = tokens.RequestToken });
-        });
+            Results.Ok(new { token = antiforgery.GetAndStoreTokens(ctx).RequestToken }));
 
         return app;
     }

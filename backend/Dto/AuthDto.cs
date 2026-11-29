@@ -4,8 +4,7 @@ public record RegisterDto(
     string Password,
     string FirstName,
     string LastName,
-    string? CaptchaId = null,
-    string? CaptchaAnswer = null
+    string? TurnstileToken = null
 );
 
 public record UserDto(
@@ -15,11 +14,34 @@ public record UserDto(
     string FirstName,
     string LastName,
     string Role
-);
+)
+{
+    public static UserDto From(User user) => new(
+        user.Id,
+        user.Email,
+        user.PhoneNumber,
+        user.FirstName,
+        user.LastName,
+        user.Role.ToString());
+}
 
 public record LoginDto(
     string Email,
     string Password,
-    string? CaptchaId = null,
-    string? CaptchaAnswer = null
+    string? TurnstileToken = null
+);
+
+public record AdminUserDetailsDto(
+    int Id,
+    string Email,
+    string PhoneNumber,
+    string FirstName,
+    string LastName,
+    string Role,
+    DateTime CreatedAt,
+    int OrderCount,
+    int CancelledOrderCount,
+    decimal TotalSpent,
+    int FavouriteCount,
+    int CartCount
 );

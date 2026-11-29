@@ -75,7 +75,10 @@
     font-weight: 600;
     cursor: pointer;
 
-    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.15s ease;
 }
 
 .login-button:hover:not(:disabled) {
@@ -103,4 +106,10 @@
     font-weight: 600;
     color: var(--color-primary);
     text-decoration: underline;
+}
+
+.turnstile-widget {
+    display: flex;
+    justify-content: center;
+    min-height: 65px;
 }

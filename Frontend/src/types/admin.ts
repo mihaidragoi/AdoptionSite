@@ -20,5 +20,6 @@ export type PetAdminData = {
     isNeutered: string
     isVaccinated: string
     isAdopted: boolean
+    price: number
     media: PetMediaAdminData[]
 }

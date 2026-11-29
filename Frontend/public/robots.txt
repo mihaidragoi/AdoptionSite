@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /administratorSettings
 Disallow: /settings
-Sitemap: /sitemap.xml
+Sitemap: https://mihaidragoi.github.io/AdoptionSite/sitemap.xml

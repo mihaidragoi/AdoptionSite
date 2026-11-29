@@ -1,13 +1,18 @@
 .main-nav-bar {
-    display: flex;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 34rem) 1fr;
     align-items: center;
     gap: 1.5rem;
     padding: 0.75rem 1.5rem;
-    border-radius: 4px;
     background-color: var(--color-surface);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
 }
 
 .logo {
+    justify-self: start;
     font-size: 1.25rem;
     font-weight: 800;
     color: var(--color-bg);
@@ -15,20 +20,8 @@
     text-decoration: none;
 }
 
-.nav-search {
-    flex: 1;
-    min-width: 0;
-    max-width: 32rem;
-    margin: 0 auto;
-    padding: 0.5rem 1rem;
-    border-radius: 4px;
-    font: inherit;
-    background-color: var(--color-bg);
-    border: 1px solid var(--color-accent);
-    color: var(--color-text);
-}
-
 .account-bar {
+    justify-self: end;
     display: flex;
     align-items: center;
     gap: 1rem;
@@ -58,15 +51,16 @@
     border: none;
     background: none;
     cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
 }
 
 .nav-account,
-.nav-favorite,
-.nav-cart {
+.nav-icon {
     width: 1.5rem;
     height: 1.5rem;
     cursor: pointer;
+    transition:
+        transform 0.15s ease,
+        opacity 0.15s ease;
 }
 
 .nav-account {
@@ -74,9 +68,13 @@
     object-fit: cover;
 }
 
-.nav-favorite,
-.nav-cart {
+.nav-icon {
     filter: brightness(0) invert(1);
+}
+
+.nav-account:hover,
+.nav-icon:hover {
+    transform: translateY(-2px);
 }
 
 .nav-menu {
@@ -86,13 +84,13 @@
     z-index: 100;
     display: flex;
     flex-direction: column;
+    width: max-content;
     min-width: 10rem;
     padding: 0.25rem;
     border: 1px solid var(--color-accent);
     border-radius: 0.5rem;
     background-color: var(--color-bg);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
-    width: max-content;
 }
 
 .nav-menu-item {
@@ -110,32 +108,6 @@
 .nav-menu-item:hover,
 .nav-menu-item:focus-visible {
     background-color: rgba(0, 0, 0, 0.06);
-}
-
-.logo,
-.nav-account,
-.nav-favorite,
-.nav-cart {
-    transition: transform 0.15s ease, opacity 0.15s ease;
-}
-
-.logo:hover,
-.nav-account:hover,
-.nav-favorite:hover,
-.nav-cart:hover {
-    transform: translateY(-2px);
-}
-
-.logo:active,
-.nav-account:active,
-.nav-favorite:active,
-.nav-cart:active {
-    transform: translateY(0);
-}
-
-.nav-favorite:hover,
-.nav-cart:hover {
-    opacity: 0.8;
 }
 
 .nav-cart-link {
@@ -158,26 +130,33 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-    .logo,
     .nav-account,
-    .nav-favorite,
-    .nav-cart {
+    .nav-icon {
         transition: none;
     }
 
-    .logo:hover,
     .nav-account:hover,
-    .nav-favorite:hover,
-    .nav-cart:hover {
+    .nav-icon:hover {
         transform: none;
     }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 900px) {
+    .nav-username {
+        display: none;
+    }
+}
+
+@media (max-width: 640px) {
     .main-nav-bar {
+        grid-template-columns: auto auto;
         gap: 0.75rem;
         padding: 0.75rem;
+    }
+
+    .main-nav-bar .search-bar {
+        grid-column: 1 / -1;
+        grid-row: 2;
     }
 
     .logo {
@@ -185,10 +164,6 @@
     }
 
     .account-bar {
-        gap: 0.6rem;
-    }
-
-    .nav-username {
-        display: none;
+        gap: 0.75rem;
     }
 }

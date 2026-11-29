@@ -36,8 +36,12 @@ body::before {
     -webkit-mask-size: 180px 180px;
     mask-size: 180px 180px;
 
-    -webkit-mask-position: 0 0, 60px 60px;
-    mask-position: 0 0, 60px 60px;
+    -webkit-mask-position:
+        0 0,
+        60px 60px;
+    mask-position:
+        0 0,
+        60px 60px;
 }
 
 body {
@@ -47,4 +51,18 @@ body {
 
 * {
     -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    margin: 0;
+}
+
+.app-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.app-content {
+    flex: 1;
 }

@@ -26,9 +26,7 @@ function Captcha({ value, onChange, onIdChange, refreshKey }: CaptchaProps) {
                 setSvg(data.svg)
                 onIdChange(data.id)
                 onChange('')
-            } catch {
-                // ignorat - erorile de retea sunt afisate la submit
-            }
+            } catch {}
         }
 
         loadCaptcha()
@@ -44,11 +42,7 @@ function Captcha({ value, onChange, onIdChange, refreshKey }: CaptchaProps) {
             <span className='captcha-label'>{translate('captcha.label')}</span>
             <div className='captcha-row'>
                 {imgSrc && (
-                    <img
-                        src={imgSrc}
-                        alt={translate('captcha.alt')}
-                        className='captcha-image'
-                    />
+                    <img src={imgSrc} alt={translate('captcha.alt')} className='captcha-image' />
                 )}
                 <button
                     type='button'

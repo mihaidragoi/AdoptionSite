@@ -1,10 +1,12 @@
 public class FileStorageService(Db db, IWebHostEnvironment environment) : IFileStorageService
 {
-    // Nu permitem fisiere mai mari de 12 MB.
     public const long MaxFileSize = 12 * 1024 * 1024;
 
-    // Doar extensiile aprobate sunt acceptate.
     public static readonly string[] AllowedExtensions = [".jpg", ".jpeg", ".png"];
+
+    private static readonly byte[] PngHeader = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+    private static readonly byte[] PngEnd = [0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82];
+    private static readonly byte[] JpegEnd = [0xFF, 0xD9];
 
     private readonly string _folder = Path.Combine(environment.ContentRootPath, "uploads", "profile_pictures");
 
@@ -14,60 +16,33 @@ public class FileStorageService(Db db, IWebHostEnvironment environment) : IFileS
             return "BadFileSize";
 
         var extension = Path.GetExtension(fileName).ToLowerInvariant();
-        if (!AllowedExtensions.Contains(extension))
-            return "BadFileFormat";
-
-        return null;
+        return AllowedExtensions.Contains(extension) ? null : "BadFileFormat";
     }
 
-    // Protectie impotriva steganografiei si a fisierelor falsificate:
-    // 1. Verificam "magic bytes" (semnatura binara reala JPEG / PNG).
-    // 2. Verificam sa nu existe date ascunse lipite dupa marker-ul de final al imaginii
-    //    (FF D9 pentru JPEG, chunk-ul IEND pentru PNG).
-    // 3. Verificam sa nu contina tag-uri de script ascunse in metadate/comentarii.
     public static bool IsSafeImage(byte[] data, string extension)
     {
         if (data.Length < 12)
             return false;
 
-        if (extension is ".jpg" or ".jpeg")
+        var isValid = extension switch
         {
-            var validHeader = data[0] == 0xFF && data[1] == 0xD8 && data[2] == 0xFF;
-            var endIndex = FindLastSequence(data, [0xFF, 0xD9]);
-            if (!validHeader || endIndex < 0 || endIndex + 2 < data.Length)
-                return false;
-        }
-        else if (extension == ".png")
-        {
-            byte[] pngHeader = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
-            byte[] iend = [0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82];
+            ".jpg" or ".jpeg" => data[0] == 0xFF && data[1] == 0xD8 && data[2] == 0xFF && EndsWith(data, JpegEnd),
+            ".png" => data.AsSpan().StartsWith(PngHeader.AsSpan()) && EndsWith(data, PngEnd),
+            _ => false
+        };
 
-            var validHeader = data.AsSpan(0, 8).SequenceEqual(pngHeader);
-            var endIndex = FindLastSequence(data, iend);
-            if (!validHeader || endIndex < 0 || endIndex + iend.Length < data.Length)
-                return false;
-        }
-        else
-        {
+        if (!isValid)
             return false;
-        }
 
         var text = System.Text.Encoding.Latin1.GetString(data);
-        if (text.Contains("<script", StringComparison.OrdinalIgnoreCase)
-            || text.Contains("<?php", StringComparison.OrdinalIgnoreCase))
-            return false;
-
-        return true;
+        return !text.Contains("<script", StringComparison.OrdinalIgnoreCase)
+            && !text.Contains("<?php", StringComparison.OrdinalIgnoreCase);
     }
 
-    private static int FindLastSequence(byte[] data, byte[] pattern)
+    private static bool EndsWith(byte[] data, byte[] marker)
     {
-        for (var i = data.Length - pattern.Length; i >= 0; i--)
-        {
-            if (data.AsSpan(i, pattern.Length).SequenceEqual(pattern))
-                return i;
-        }
-        return -1;
+        var index = data.AsSpan().LastIndexOf(marker.AsSpan());
+        return index >= 0 && index + marker.Length == data.Length;
     }
 
     public async Task<Result<bool>> UploadProfilePicture(int userId, IFormFile file)
@@ -81,9 +56,9 @@ public class FileStorageService(Db db, IWebHostEnvironment environment) : IFileS
 
         var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
 
-        using var ms = new MemoryStream();
-        await file.CopyToAsync(ms);
-        var bytes = ms.ToArray();
+        using var stream = new MemoryStream();
+        await file.CopyToAsync(stream);
+        var bytes = stream.ToArray();
 
         if (!IsSafeImage(bytes, extension))
             return Result<bool>.Failure("InvalidImage");
@@ -91,17 +66,15 @@ public class FileStorageService(Db db, IWebHostEnvironment environment) : IFileS
         Directory.CreateDirectory(_folder);
         DeleteProfilePicture(userId);
 
-        var filePath = Path.Combine(_folder, $"{userId}{extension}");
-        await File.WriteAllBytesAsync(filePath, bytes);
-
+        await File.WriteAllBytesAsync(PicturePath(userId, extension), bytes);
         return Result<bool>.Success(true);
     }
 
     public Result<bool> DeleteProfilePicture(int userId)
     {
-        foreach (var ext in AllowedExtensions)
+        foreach (var extension in AllowedExtensions)
         {
-            var path = Path.Combine(_folder, $"{userId}{ext}");
+            var path = PicturePath(userId, extension);
             if (File.Exists(path))
                 File.Delete(path);
         }
@@ -111,17 +84,19 @@ public class FileStorageService(Db db, IWebHostEnvironment environment) : IFileS
 
     public Result<(Stream Stream, string ContentType)> GetProfilePicture(int userId)
     {
-        foreach (var ext in AllowedExtensions)
+        foreach (var extension in AllowedExtensions)
         {
-            var path = Path.Combine(_folder, $"{userId}{ext}");
+            var path = PicturePath(userId, extension);
             if (!File.Exists(path))
                 continue;
 
-            var contentType = ext == ".png" ? "image/png" : "image/jpeg";
+            var contentType = extension == ".png" ? "image/png" : "image/jpeg";
             Stream stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
             return Result<(Stream, string)>.Success((stream, contentType));
         }
 
         return Result<(Stream, string)>.Failure("ProfilePictureNotFound");
     }
+
+    private string PicturePath(int userId, string extension) => Path.Combine(_folder, $"{userId}{extension}");
 }

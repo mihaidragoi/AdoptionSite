@@ -1,43 +1,138 @@
-.view-pet {
-    max-width: 64rem;
+.view-pet-page {
+    max-width: 72rem;
     margin: 0 auto;
-    padding: 5rem 1rem;
+    padding: 1.5rem 1rem 3rem;
+}
+
+.view-pet-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.9rem;
+    color: var(--color-muted);
+}
+
+.view-pet-breadcrumb a {
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+.view-pet-breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.view-pet {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     gap: 2rem;
     align-items: start;
 }
 
-.view-pet-images {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-}
-
-.view-pet-images img {
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    border-radius: 0.75rem;
-}
-
 .view-pet-info {
-    background-color: white;
-    border: 1px solid var(--color-accent);
-    border-radius: 0.75rem;
     padding: 1.5rem;
+    border: 1px solid rgba(139, 170, 173, 0.6);
+    border-radius: 1rem;
+    background-color: white;
 }
 
 .view-pet-info h1 {
-    margin: 0 0 1rem;
+    margin: 0;
+    font-size: clamp(1.75rem, 3vw, 2.4rem);
     color: var(--color-primary);
+}
+
+.view-pet-subtitle {
+    margin: 0.2rem 0 0;
+    color: var(--color-muted);
+    font-weight: 600;
+}
+
+.view-pet-buy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 1.25rem 0;
+    padding: 1rem 1.1rem;
+    border-radius: 0.85rem;
+    background: rgba(139, 170, 173, 0.15);
+}
+
+.view-pet-price-label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--color-muted);
+}
+
+.view-pet-price {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--color-primary);
+}
+
+.view-pet-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.view-pet-cart {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 999px;
+    background: var(--color-primary);
+    color: var(--color-bg);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+        opacity 0.2s ease,
+        transform 0.15s ease;
+}
+
+.view-pet-cart:hover:not(:disabled) {
+    opacity: 0.9;
+}
+
+.view-pet-cart:active:not(:disabled),
+.view-pet-fav:active {
+    transform: scale(0.96);
+}
+
+.view-pet-cart:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.view-pet-fav {
+    display: grid;
+    place-items: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    padding: 0;
+    border: 1px solid var(--color-accent);
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+}
+
+.view-pet-fav img {
+    width: 1.3rem;
+    height: 1.3rem;
+}
+
+.view-pet-adopted {
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    background: rgba(108, 117, 125, 0.18);
+    font-weight: 700;
 }
 
 .view-pet-details {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0.75rem 1.5rem;
-    margin-bottom: 1.5rem;
+    gap: 0.9rem 1.5rem;
 }
 
 .view-pet-details p {
@@ -52,11 +147,17 @@
     opacity: 0.7;
 }
 
+.view-pet-about {
+    margin: 1.5rem 0 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(139, 170, 173, 0.45);
+    font-size: 1.1rem;
+}
+
 .view-pet-description {
     margin: 0;
-    line-height: 1.6;
-    padding-top: 1rem;
-    border-top: 1px solid var(--color-accent);
+    line-height: 1.65;
+    white-space: pre-line;
 }
 
 .view-pet-error,
@@ -67,17 +168,34 @@
 
 .view-pet-error {
     max-width: 30rem;
-    margin: 1rem auto;
+    margin: 2rem auto;
     border-radius: 6px;
     background: rgba(220, 53, 69, 0.12);
     color: #dc3545;
 }
 
 .view-pet-message {
-    opacity: 0.7;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--color-muted);
 }
 
-@media (max-width: 700px) {
+.view-pet-message a {
+    color: var(--color-primary);
+    font-weight: 700;
+}
+
+.view-pet-price-box {
+    min-width: 0;
+}
+
+.view-pet-price {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 800px) {
     .view-pet {
         grid-template-columns: 1fr;
     }

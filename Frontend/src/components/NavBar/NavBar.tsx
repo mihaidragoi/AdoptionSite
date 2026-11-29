@@ -7,29 +7,27 @@ import favoriteIcon from '@/assets/navbar/heart.svg'
 import cartIcon from '@/assets/navbar/cart.svg'
 import defaultProfilePic from '@/assets/testing/profile_pic.png'
 
-import { useAuth } from '@/auth/AuthContext'
-import { useCart } from "@/cart/CartContext"
+import { useAuth } from '@/context/AuthContext'
+import { useCart } from '@/context/CartContext'
+import SearchBar from '@/components/SearchBar/SearchBar'
 
 import './NavBar.css'
+import { apiUrl } from '@/api/config'
 
 function NavBar() {
     const { user, logout, profilePicVersion } = useAuth()
     const navigate = useNavigate()
     const [menuOpen, setMenuOpen] = useState(false)
-    const [searchQuery, setSearchQuery] = useState('')
+    const [picFailed, setPicFailed] = useState(false)
     const menuRef = useRef<HTMLDivElement>(null)
-
-    const [profilePic, setProfilePic] = useState(defaultProfilePic)
     const { count } = useCart()
 
-    useEffect(() => {
-        if (!user) {
-            setProfilePic(defaultProfilePic)
-            return
-        }
+    const profilePic =
+        user && !picFailed ? apiUrl(`/api/user/profile-picture?t=${profilePicVersion}`) : defaultProfilePic
 
-        setProfilePic(`/api/user/profile-picture?t=${profilePicVersion}`)
-    }, [user, profilePicVersion])
+    useEffect(() => {
+        setPicFailed(false)
+    }, [user?.id, profilePicVersion])
 
     useEffect(() => {
         if (!menuOpen) return
@@ -57,24 +55,17 @@ function NavBar() {
         navigate('/login')
     }
 
-    function handleSearchKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-        if (e.key !== 'Enter') return
-        const q = searchQuery.trim()
-        navigate(q ? `/viewAllPets?q=${encodeURIComponent(q)}` : '/viewAllPets')
-    }
+    const avatar = (
+        <img className='nav-account' src={profilePic} alt='' onError={() => setPicFailed(true)} />
+    )
 
     return (
-        <div className="main-nav-bar">
-            <Link to='/' className='logo'>Pet Alliance</Link>
-            <input
-                type='search'
-                className='nav-search'
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onKeyDown={handleSearchKeyDown}
-                placeholder={translate('navbar.search')}
-                aria-label={translate('navbar.search')}
-            />
+        <header className='main-nav-bar'>
+            <Link to='/' className='logo'>
+                Pet Alliance
+            </Link>
+
+            <SearchBar />
 
             <div className='account-bar'>
                 {user ? (
@@ -90,12 +81,7 @@ function NavBar() {
                             aria-expanded={menuOpen}
                             aria-label={translate('navbar.account')}
                         >
-                            <img
-                                className='nav-account'
-                                src={profilePic}
-                                alt=''
-                                onError={() => setProfilePic(defaultProfilePic)}
-                            />
+                            {avatar}
                         </button>
 
                         {menuOpen && (
@@ -108,7 +94,6 @@ function NavBar() {
                                 >
                                     {translate('navbar.orders')}
                                 </Link>
-
                                 <Link
                                     to='/settings'
                                     className='nav-menu-item'
@@ -117,7 +102,6 @@ function NavBar() {
                                 >
                                     {translate('navbar.settings')}
                                 </Link>
-
                                 {user.role === 'Admin' && (
                                     <Link
                                         to='/administratorSettings'
@@ -128,7 +112,6 @@ function NavBar() {
                                         {translate('navbar.administratorSettings')}
                                     </Link>
                                 )}
-
                                 <button
                                     type='button'
                                     className='nav-menu-item'
@@ -141,30 +124,21 @@ function NavBar() {
                         )}
                     </div>
                 ) : (
-                    <Link to='/login'>
-                        <img
-                            className='nav-account'
-                            src={profilePic}
-                            alt=''
-                            onError={() => setProfilePic(defaultProfilePic)}
-                        />
+                    <Link to='/login' aria-label={translate('navbar.account')}>
+                        {avatar}
                     </Link>
                 )}
 
-                <Link to='/favourites'>
-                    <img className='nav-favorite' src={favoriteIcon} alt={translate('navbar.favorites')} />
+                <Link to='/favourites' aria-label={translate('navbar.favorites')}>
+                    <img className='nav-icon' src={favoriteIcon} alt='' />
                 </Link>
 
-                <Link to='/cart' className='nav-cart-link'>
-                    <img className='nav-cart' src={cartIcon} alt={translate('navbar.cart')} />
-                    {count > 0 && (
-                        <div className='nav-cart-count'>
-                            {count}
-                        </div>
-                    )}
+                <Link to='/cart' className='nav-cart-link' aria-label={translate('navbar.cart')}>
+                    <img className='nav-icon' src={cartIcon} alt='' />
+                    {count > 0 && <span className='nav-cart-count'>{count}</span>}
                 </Link>
             </div>
-        </div>
+        </header>
     )
 }
 

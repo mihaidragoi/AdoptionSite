@@ -9,7 +9,11 @@ type SpinnerProps = {
 
 function Spinner({ size = 'md', fullPage = false }: SpinnerProps) {
     const spinner = (
-        <div className={`spinner spinner-${size}`} role='status' aria-label={translate('common.loading')} />
+        <div
+            className={`spinner spinner-${size}`}
+            role='status'
+            aria-label={translate('common.loading')}
+        />
     )
 
     return fullPage ? <div className='spinner-page'>{spinner}</div> : spinner

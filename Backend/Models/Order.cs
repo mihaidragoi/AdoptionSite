@@ -12,6 +12,10 @@ public class Order
     public string StripeSessionId { get; set; } = "";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
+    public DateOnly? AppointmentDate { get; set; }
+    public TimeOnly? AppointmentTime { get; set; }
+    public int? AppointmentMinutes { get; set; }
+
     public List<OrderItem> Items { get; set; } = [];
 }
 

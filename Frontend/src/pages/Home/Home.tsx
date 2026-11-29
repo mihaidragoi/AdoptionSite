@@ -1,131 +1,58 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+
 import slide0 from '@/assets/home/slideshow0.jpg'
 import slide1 from '@/assets/home/slideshow1.jpg'
 import slide2 from '@/assets/home/slideshow2.jpg'
 
-import { translate } from '@/i18n/translate.ts'
+import { translate } from '@/i18n/translate'
+import { toPetData, type PetData } from '@/types'
+import { toastConnectionError, toastResponseError } from '@/api/errors'
+import { useCart } from '@/context/CartContext'
+import { useFavourites } from '@/context/FavouritesContext'
+import PetCard from '@/components/PetCard/PetCard'
+import Carousel from '@/components/Carousel/Carousel'
 
 import './Home.css'
 
-import PetCard, {type PetData} from '../../components/PetCard/PetCard';
-import Slideshow from '../../components/Slideshow/Slideshow';
-import { apiFetch } from '../../api/apiFetch'
-import { getErrorMessage } from '../../api/errors'
-import {useEffect, useState } from 'react'
-
-import {useAuth} from "../../auth/AuthContext";
-import { useCart } from '../../cart/CartContext';
-import { Link } from 'react-router-dom'
-
-
-const slides = [slide1, slide0, slide2];
-
+const slides = [slide1, slide0, slide2].map((url) => ({ url, type: 'Image' }))
 
 function Home() {
-    const [error, setError] = useState<string | null>(null)
     const [pets, setPets] = useState<PetData[]>([])
     const [loading, setLoading] = useState(true)
-    const [favouritesIds, setFavouritesIds] = useState<Set<string>>(new Set())
-    const { user, loading: authLoading } = useAuth()
-    const {cartIds, addToCart} = useCart()
+    const { cartIds, addToCart } = useCart()
+    const { favouriteIds, toggleFavourite } = useFavourites()
 
     useEffect(() => {
         async function fetchPets() {
             try {
                 const response = await fetch('/api/pets')
                 if (!response.ok) {
-                    setError(await getErrorMessage(response))
+                    await toastResponseError(response)
                     return
                 }
-                const data = await response.json()
-                setPets(data.map((item: any) => ({
-                    id: String(item.id),
-                    name: item.name,
-                    birthDate: item.birthDate,
-                    description: item.description,
-                    imageUrl: item.imageUrl
-                })))
-            }
-            catch {
-                setError(translate('errors.NoConnection'))
-            }
-            finally {
+                const data: unknown[] = await response.json()
+                setPets(data.map(toPetData))
+            } catch {
+                toastConnectionError()
+            } finally {
                 setLoading(false)
             }
         }
         fetchPets()
     }, [])
 
-
-    useEffect(() => {
-        if(authLoading) return
-
-        if(!user) {
-            setFavouritesIds(new Set())
-            return
-        }
-        async function fetchFavouritesIds() {
-            try {
-                const response = await fetch('/api/favourites/ids')
-                if (!response.ok) {
-                    setError(await getErrorMessage(response))
-                    return
-                }
-                const data = await response.json()
-                setFavouritesIds(new Set(data.map((id: any) => String(id))))
-            }
-            catch {
-            }
-        }
-        fetchFavouritesIds()
-    }, [user?.id, authLoading])
-
-    async function handleAddToCart(id: string) {
-    if(!user) {
-        setError(translate('errors.MustBeLoggedIn'))
-        return
-    }
-
-    const errorMessage = await addToCart(id)
-    setError(errorMessage)
-}
-
-    async function handleFavourite(id: string) {
-    if(!user) {
-        setError(translate('errors.MustBeLoggedIn'))
-        return
-    }
-    const isFavourite = favouritesIds.has(id)
-    try {
-        const response = await apiFetch(`/api/favourites/${id}`, {
-            method: isFavourite ? 'DELETE' : 'POST'
-        })
-        if (!response.ok) {
-            setError(await getErrorMessage(response))
-            return
-        }
-        setFavouritesIds(prev => {
-            const newSet = new Set(prev)
-            if (isFavourite)
-                newSet.delete(id)
-            else 
-                newSet.add(id)
-            return newSet
-        })
-        setError(null)
-    }
-    catch 
-    {
-        setError(translate('errors.NoConnection'))
-    }
-}   
     return (
         <div className='home'>
             <div className='motive'>
-                <Slideshow images={slides} />
+                <Carousel items={slides} interval={4000} className='home-carousel' />
 
                 <div className='motive-text'>
                     <h1>{translate('home.title')}</h1>
                     <p>{translate('home.welcome')}</p>
+                    <Link to='/viewAllPets' className='home-cta'>
+                        {translate('home.viewAll')}
+                    </Link>
                 </div>
             </div>
 
@@ -134,36 +61,32 @@ function Home() {
                     <h2>{translate('home.recentlySheltered')}</h2>
                 </div>
 
-                {error && <p className="home-error">{error}</p>}
-
                 <div className='recently-added-pets'>
                     {loading ? (
-                        <p className="home-loading">{translate('common.loading')}</p>
+                        <p className='home-loading'>{translate('common.loading')}</p>
                     ) : pets.length === 0 ? (
-                        <p className="home-empty">{translate('home.noPets')}</p>
+                        <p className='home-empty'>{translate('home.noPets')}</p>
                     ) : (
                         pets.map((pet, i) => (
                             <div
-                            key={pet.id}
-                            className='pet-appear'
-                            style={{ animationDelay: `${i * 100}ms` }}
-                            >   
-                            <PetCard
-                                id={pet.id}
-                                name={pet.name}
-                                birthDate={pet.birthDate}
-                                description={pet.description}
-                                imageUrl={pet.imageUrl}
-                                isFavourite={favouritesIds.has(pet.id)}
-                                isInCart={cartIds.has(pet.id)}
-                                onFavourite={() => handleFavourite(pet.id)}
-                                onAddToCart={() => handleAddToCart(pet.id)}
-                            />
+                                key={pet.id}
+                                className='pet-appear'
+                                style={{ animationDelay: `${i * 80}ms` }}
+                            >
+                                <PetCard
+                                    pet={pet}
+                                    isFavourite={favouriteIds.has(pet.id)}
+                                    isInCart={cartIds.has(pet.id)}
+                                    onFavourite={() => toggleFavourite(pet.id, pet.name)}
+                                    onAddToCart={() => addToCart(pet.id, pet.name)}
+                                />
                             </div>
                         ))
                     )}
                 </div>
-                    <Link to="/viewAllPets" className="home-view-all">{translate('home.viewAll')}</Link>
+                <Link to='/viewAllPets' className='home-view-all'>
+                    {translate('home.viewAll')}
+                </Link>
             </div>
         </div>
     )

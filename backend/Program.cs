@@ -1,63 +1,33 @@
-using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
-using Microsoft.AspNetCore.Authentication;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddAuthentication("Cookies")
-    .AddCookie("Cookies", o =>
-    {
-        o.Cookie.Name = "auth";
-        o.Cookie.HttpOnly = true;
-        o.Cookie.SameSite = SameSiteMode.Strict;
-        o.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
-            ? CookieSecurePolicy.SameAsRequest
-            : CookieSecurePolicy.Always;
+var frontendUrl = builder.Configuration["App:FrontendUrl"] ?? "http://localhost:5173";
+var crossSite = builder.Configuration.GetValue<bool>("App:CrossSite");
+var frontendOrigin = new Uri(frontendUrl).GetLeftPart(UriPartial.Authority);
 
-        o.Events.OnRedirectToLogin = context =>
-        {
-            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-            return Task.CompletedTask;
-        };
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
 
-        o.Events.OnRedirectToAccessDenied = context =>
-        {
-            context.Response.StatusCode = StatusCodes.Status403Forbidden;
-            return Task.CompletedTask;
-        };
+builder.Services.AddCors(o => o.AddDefaultPolicy(policy => policy
+    .WithOrigins(frontendOrigin)
+    .AllowCredentials()
+    .AllowAnyHeader()
+    .WithMethods("GET", "POST", "PUT", "DELETE")));
 
-        o.Events.OnValidatePrincipal = async context =>
-        {
-            var userIdClaim = context.Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            var roleClaim = context.Principal?.FindFirst(ClaimTypes.Role)?.Value;
-
-            if (!int.TryParse(userIdClaim, out var userId))
-            {
-                context.RejectPrincipal();
-                await context.HttpContext.SignOutAsync("Cookies");
-                return;
-            }
-
-            var db = context.HttpContext.RequestServices.GetRequiredService<Db>();
-            var currentRole = await db.Users
-                .Where(u => u.Id == userId)
-                .Select(u => u.Role)
-                .FirstOrDefaultAsync();
-
-            if (currentRole.ToString() != roleClaim)
-            {
-                context.RejectPrincipal();
-                await context.HttpContext.SignOutAsync("Cookies");
-            }
-        };
-    });
-
+builder.Services.AddCookieAuthentication(builder.Environment, crossSite);
 builder.Services.AddAuthorization();
-
-builder.Services.AddAntiforgery(o => o.HeaderName = "X-CSRF-TOKEN");
+builder.Services.AddAntiforgery(o =>
+{
+    o.HeaderName = "X-CSRF-TOKEN";
+    if (crossSite)
+    {
+        o.Cookie.SameSite = SameSiteMode.None;
+        o.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    }
+});
 builder.Services.AddIpRateLimiting();
-builder.Services.Configure<FormOptions>(o => o.MultipartBodyLengthLimit = FileStorageService.MaxFileSize);
 
 builder.Services.AddDbContext<Db>(o =>
     o.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
@@ -65,13 +35,15 @@ builder.Services.AddDbContext<Db>(o =>
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<IFileStorageService, FileStorageService>();
-builder.Services.AddScoped<CartService>();
-builder.Services.AddScoped<FavouriteService>();
+builder.Services.AddScoped<UserPetLinkService<CartItem>, CartService>();
+builder.Services.AddScoped<UserPetLinkService<Favourite>, FavouriteService>();
 builder.Services.AddScoped<PetService>();
 builder.Services.AddScoped<AdminPetService>();
+builder.Services.AddSingleton<PetMediaStorageService>();
 builder.Services.AddScoped<OrderService>();
-builder.Services.AddSingleton<CaptchaService>();
-builder.Services.AddHttpClient<PaymentService>();
+builder.Services.AddScoped<AppointmentService>();
+builder.Services.AddHttpClient<TurnstileService>(c => c.Timeout = TimeSpan.FromSeconds(10));
+builder.Services.AddHttpClient<PaymentService>(c => c.Timeout = TimeSpan.FromSeconds(30));
 
 var app = builder.Build();
 
@@ -81,10 +53,12 @@ using (var scope = app.Services.CreateScope())
     await db.Database.MigrateAsync();
 }
 
+app.UseForwardedHeaders();
 app.UseMiddleware<SecurityHeadersMiddleware>();
 if (!app.Environment.IsDevelopment())
     app.UseHsts();
 
+app.UseCors();
 app.UseAuthentication();
 app.UseMiddleware<ActivityLogMiddleware>();
 app.UseRateLimiter();
@@ -93,8 +67,8 @@ app.UseMiddleware<CsrfMiddleware>();
 
 app.MapAuthEndpoints();
 app.MapUserEndpoints();
-app.MapCartEndpoints();
-app.MapFavouriteEndpoints();
+app.MapPetLinkEndpoints<CartItem>("/api/cart");
+app.MapPetLinkEndpoints<Favourite>("/api/favourites");
 app.MapPetEndpoints();
 app.MapAdminPetsEndpoints();
 app.MapPaymentEndpoints();

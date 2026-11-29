@@ -1,70 +1,151 @@
 .pet-card {
+    position: relative;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 1rem;
-    text-align: center;
+    height: 100%;
+    overflow: hidden;
 
     background-color: white;
     color: var(--color-text);
-    border: 1px solid var(--color-accent);
-    box-shadow: none;
+    border: 1px solid rgba(139, 170, 173, 0.6);
+    border-radius: 1rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    transition:
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
 }
 
-.pet-card img {
-    width: 100%;
+.pet-card:hover {
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
+    transform: translateY(-3px);
+}
+
+.pet-card-media {
+    display: block;
     aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: rgba(139, 170, 173, 0.15);
+}
+
+.pet-card-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
-    border-radius: 0.75rem;
+    transition: transform 0.35s ease;
+}
+
+.pet-card:hover .pet-card-media img {
+    transform: scale(1.04);
+}
+
+.pet-card-placeholder {
+    width: 100%;
+    height: 100%;
+}
+
+.pet-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1rem 1.1rem 1.1rem;
+}
+
+.pet-card-name {
+    color: inherit;
+    text-decoration: none;
+}
+
+.pet-card-name:hover h3 {
+    text-decoration: underline;
 }
 
 .pet-card h3 {
     margin: 0;
-    font-size: 1.5rem;
+    font-size: 1.35rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
 .pet-card h4 {
-    margin: -0.35rem 0 0;
-    font-size: 1rem;
-    font-weight: 500;
-    color: #666;
-
-    color: var(--color-primary);
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--color-accent);
 }
 
-.pet-card p {
+.pet-card-description {
+    display: -webkit-box;
     margin: 0.25rem 0 0;
-    line-height: 1.4;
+    min-height: calc(1.45em * 3);
+    overflow: hidden;
+    line-height: 1.45;
+    color: var(--color-muted);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+}
+
+.pet-card-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+    margin-top: auto;
+    padding-top: 0.85rem;
+    border-top: 1px solid rgba(139, 170, 173, 0.35);
+}
+
+.pet-card-price {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--color-primary);
+    overflow-wrap: anywhere;
+}
+
+.pet-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
 }
 
 .pet-card button,
 .pet-card .pet-card-view-details {
-    margin-top: 0.5rem;
-    padding: 0.7rem 1.25rem;
     border: none;
     border-radius: 999px;
-
     background-color: var(--color-surface);
     color: var(--color-bg);
     font: inherit;
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
-
-    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.15s ease;
 }
 
-.pet-card button:hover,
+.pet-card .pet-card-view-details {
+    flex: 1;
+    min-width: 0;
+    padding: 0.6rem 1rem;
+    font-size: 0.9rem;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pet-card button:hover:not(:disabled),
 .pet-card .pet-card-view-details:hover {
     background-color: var(--color-accent);
     color: var(--color-text);
-    transform: translateY(-2px);
 }
 
-.pet-card button:active,
-.pet-card .pet-card-view-details:active {
-    transform: translateY(0);
+.pet-card button:active:not(:disabled) {
+    transform: scale(0.94);
 }
 
 .pet-card button:focus-visible,
@@ -73,41 +154,76 @@
     outline-offset: 2px;
 }
 
-.pet-card .pet-card-view-details {
-    display: inline-block;
-}
-
-.pet-card-actions {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    width: 100%;
-}
-
-.pet-card .pet-card-favourite,
 .pet-card .pet-card-add-to-cart {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
     flex-shrink: 0;
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     padding: 0;
     border-radius: 50%;
 }
 
-.pet-card .pet-card-favourite img,
+.pet-card .pet-card-favourite {
+    position: absolute;
+    top: 0.65rem;
+    right: 0.65rem;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.pet-card .pet-card-favourite:hover {
+    background-color: #fff;
+}
+
+.pet-card .pet-card-favourite.is-active img {
+    animation: pet-card-heart-pop 0.3s ease;
+}
+
+.pet-card .pet-card-favourite img {
+    width: 20px;
+    height: 20px;
+}
+
 .pet-card .pet-card-add-to-cart img {
-    width: 22px;
-    height: 22px;
-    aspect-ratio: auto;
-    border-radius: 0;
-    object-fit: contain;
-    filter: invert(1); 
+    width: 20px;
+    height: 20px;
+    filter: invert(1);
 }
 
 .pet-card button:disabled {
-    opacity: 0.5;
+    opacity: 0.4;
     cursor: not-allowed;
+}
+
+@keyframes pet-card-heart-pop {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.35);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pet-card,
+    .pet-card-media img,
+    .pet-card .pet-card-favourite.is-active img {
+        transition: none;
+        animation: none;
+    }
+
+    .pet-card:hover,
+    .pet-card:hover .pet-card-media img {
+        transform: none;
+    }
 }

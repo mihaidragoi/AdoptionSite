@@ -1,29 +1,22 @@
 public static class PetEndpoints
 {
-    private const int RecentPetsLimit = 6;
-
     public static IEndpointRouteBuilder MapPetEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/pets");
 
-        group.MapGet("/", async (PetService petService) =>
-        {
-            var items = await petService.GetPets(RecentPetsLimit);
-            return Results.Ok(items);
-        });
+        group.MapGet("/", async (PetService service) =>
+            Results.Ok(await service.GetRecentPets()));
 
-        group.MapGet("/all", async (string? q, PetService petService) =>
-        {
-            var items = await petService.GetAllPets(q);
-            return Results.Ok(items);
-        });
+        group.MapGet("/all", async ([AsParameters] PetSearchQuery query, PetService service) =>
+            Results.Ok(await service.Search(query)));
 
-        group.MapGet("/{petId:int}", async (int petId, PetService petService) =>
+        group.MapGet("/suggest", async (string? q, PetService service) =>
+            Results.Ok(await service.Suggest(q)));
+
+        group.MapGet("/{petId:int}", async (int petId, PetService service) =>
         {
-            var item = await petService.GetPetDetails(petId);
-            return item is null
-                ? Results.NotFound()
-                : Results.Ok(item);
+            var pet = await service.GetPetDetails(petId);
+            return pet is null ? Results.NotFound("PetNotFound") : Results.Ok(pet);
         });
 
         return app;

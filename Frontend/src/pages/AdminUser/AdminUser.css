@@ -1,0 +1,117 @@
+.admin-user-page {
+    max-width: 64rem;
+    margin: 0 auto;
+    padding: 2rem 1rem 3rem;
+}
+
+.admin-user-back {
+    display: inline-block;
+    margin-bottom: 1rem;
+    color: var(--color-primary);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.admin-user-back:hover {
+    text-decoration: underline;
+}
+
+.admin-user-title {
+    margin: 0 0 1.5rem;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    color: var(--color-primary);
+    overflow-wrap: anywhere;
+}
+
+.admin-user-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.admin-user-card {
+    padding: 1.5rem;
+    border: 1px solid rgba(139, 170, 173, 0.6);
+    border-radius: 1rem;
+    background: #fff;
+}
+
+.admin-user-card h2 {
+    margin: 0 0 1rem;
+    font-size: 1.15rem;
+}
+
+.admin-user-fields {
+    display: grid;
+    gap: 0.85rem;
+    margin: 0;
+}
+
+.admin-user-fields div {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 0.75rem;
+}
+
+.admin-user-fields dt {
+    color: var(--color-muted);
+}
+
+.admin-user-fields dd {
+    margin: 0;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.admin-user-fields a {
+    color: var(--color-primary);
+}
+
+.admin-user-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.admin-user-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.85rem;
+    border-radius: 0.75rem;
+    background: rgba(139, 170, 173, 0.15);
+}
+
+.admin-user-stat strong {
+    font-size: 1.3rem;
+    color: var(--color-primary);
+    overflow-wrap: anywhere;
+}
+
+.admin-user-stat span {
+    font-size: 0.85rem;
+    color: var(--color-muted);
+}
+
+.admin-user-subtitle {
+    margin: 2rem 0 1rem;
+    font-size: 1.35rem;
+}
+
+.admin-user-message {
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--color-muted);
+}
+
+@media (max-width: 760px) {
+    .admin-user-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-user-fields div {
+        grid-template-columns: 1fr;
+        gap: 0.1rem;
+    }
+}

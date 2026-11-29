@@ -20,6 +20,7 @@ public class Db(DbContextOptions<Db> options) : DbContext(options)
             e.Property(p => p.Name).HasMaxLength(100).IsRequired();
             e.Property(p => p.Breed).HasMaxLength(100);
             e.Property(p => p.Description).HasMaxLength(2000);
+            e.Property(p => p.Price).HasPrecision(10, 2).HasDefaultValue(100m);
 
             e.Property(p => p.Type).HasConversion<string>().HasMaxLength(20);
             e.Property(p => p.Sex).HasConversion<string>().HasMaxLength(20);
@@ -92,6 +93,7 @@ public class Db(DbContextOptions<Db> options) : DbContext(options)
             e.Property(o => o.Status).HasConversion<string>().HasMaxLength(20);
             e.Property(o => o.StripeSessionId).HasMaxLength(200).IsRequired();
             e.HasIndex(o => o.StripeSessionId).IsUnique();
+            e.HasIndex(o => o.AppointmentDate);
 
             e.HasOne(o => o.User)
              .WithMany()

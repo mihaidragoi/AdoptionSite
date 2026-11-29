@@ -1,7 +1,6 @@
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
 
-// Serviciu CAPTCHA generat pe server (imagine SVG cu 5 caractere, valabil 5 minute, unica folosire).
 public class CaptchaService
 {
     private const string Chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";

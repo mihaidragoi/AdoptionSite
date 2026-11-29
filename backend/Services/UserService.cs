@@ -1,10 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 
-using System.Net.Mail;
-using System.Text.RegularExpressions;
-
-using Npgsql;
-
 public class UserService(Db db)
 {
     public async Task<Result<UserDto>> UpdateProfile(int userId, UpdateProfileDto dto)
@@ -13,15 +8,15 @@ public class UserService(Db db)
         if (user is null)
             return Result<UserDto>.Failure("UserNotFound");
 
-        var email = dto.Email.Trim().ToLowerInvariant();
+        var email = UserValidation.NormalizeEmail(dto.Email);
 
-        if (!MailAddress.TryCreate(email, out _) || email.Length > 254)
+        if (!UserValidation.IsValidEmail(email))
             return Result<UserDto>.Failure("BadEmail");
 
-        if (!Regex.IsMatch(dto.PhoneNumber, @"^\+[1-9]\d{7,14}$"))
+        if (!UserValidation.IsValidPhone(dto.PhoneNumber))
             return Result<UserDto>.Failure("BadPhone");
 
-        if (string.IsNullOrWhiteSpace(dto.FirstName) || string.IsNullOrWhiteSpace(dto.LastName))
+        if (!UserValidation.HasName(dto.FirstName, dto.LastName))
             return Result<UserDto>.Failure("BadName");
 
         if (await db.Users.AnyAsync(u => u.Email == email && u.Id != userId))
@@ -39,39 +34,51 @@ public class UserService(Db db)
         {
             await db.SaveChangesAsync();
         }
-        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } pg)
+        catch (DbUpdateException ex) when (ex.IsUniqueViolation())
         {
-            return Result<UserDto>.Failure(
-                pg.ConstraintName?.Contains("Email", StringComparison.OrdinalIgnoreCase) == true
-                    ? "EmailTaken"
-                    : "PhoneTaken");
+            return Result<UserDto>.Failure(ex.DuplicateContactError());
         }
 
-        return Result<UserDto>.Success(new UserDto(
-            user.Id,
-            user.Email,
-            user.PhoneNumber,
-            user.FirstName,
-            user.LastName,
-            user.Role.ToString()
-        ));
+        return Result<UserDto>.Success(UserDto.From(user));
     }
 
-    public async Task<Result<bool>> ChangePassword(int userId, NewPasswordDto dto)
+    public async Task<Result<User>> ChangePassword(int userId, NewPasswordDto dto)
     {
         var user = await db.Users.FindAsync(userId);
         if (user is null)
-            return Result<bool>.Failure("UserNotFound");
+            return Result<User>.Failure("UserNotFound");
 
-        if (!BCrypt.Net.BCrypt.Verify(dto.CurrentPassword, user.PasswordHash))
-            return Result<bool>.Failure("WrongPassword");
+        if (string.IsNullOrEmpty(dto.CurrentPassword) || dto.CurrentPassword.Length > 200
+            || !BCrypt.Net.BCrypt.Verify(dto.CurrentPassword, user.PasswordHash))
+            return Result<User>.Failure("WrongPassword");
 
-        if (dto.NewPassword.Length < 8 || dto.NewPassword.Length > 100)
-            return Result<bool>.Failure("BadPassword");
+        if (!UserValidation.IsValidPassword(dto.NewPassword))
+            return Result<User>.Failure("BadPassword");
+
+        if (dto.NewPassword == dto.CurrentPassword)
+            return Result<User>.Failure("SamePassword");
 
         user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.NewPassword);
 
         await db.SaveChangesAsync();
-        return Result<bool>.Success(true);
+        return Result<User>.Success(user);
     }
+
+    public async Task<AdminUserDetailsDto?> GetUserDetails(int userId) =>
+        await db.Users
+            .Where(u => u.Id == userId)
+            .Select(u => new AdminUserDetailsDto(
+                u.Id,
+                u.Email,
+                u.PhoneNumber,
+                u.FirstName,
+                u.LastName,
+                u.Role.ToString(),
+                u.CreatedAt,
+                db.Orders.Count(o => o.UserId == u.Id),
+                db.Orders.Count(o => o.UserId == u.Id && o.Status == OrderStatus.Cancelled),
+                db.Orders.Where(o => o.UserId == u.Id && o.Status == OrderStatus.Paid).Sum(o => (decimal?)o.TotalAmount) ?? 0,
+                db.Favourites.Count(f => f.UserId == u.Id),
+                db.CartItems.Count(c => c.UserId == u.Id)))
+            .FirstOrDefaultAsync();
 }

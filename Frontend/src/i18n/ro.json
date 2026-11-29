@@ -12,7 +12,8 @@
         "submit": "Înregistrare",
         "submitting": "Se creează contul...",
         "haveAccount": "Ai deja cont?",
-        "logIn": "Conectează-te"
+        "logIn": "Conectează-te",
+        "success": "Cont creat. Acum te poți conecta."
     },
     "login": {
         "title": "Bine ai revenit",
@@ -34,7 +35,32 @@
     "viewPets": {
         "title": "Vezi toate animalele",
         "searchResults": "Rezultate pentru \"{{query}}\"",
-        "clearSearch": "Vezi toate animalele"
+        "clearSearch": "Vezi toate animalele",
+        "resultsCount_one": "{{count}} animal găsit",
+        "resultsCount_few": "{{count}} animale găsite",
+        "resultsCount_other": "{{count}} de animale găsite",
+        "searchPlaceholder": "Caută după nume, rasă sau descriere",
+        "searchButton": "Caută",
+        "filters": "Filtre",
+        "resetFilters": "Resetează",
+        "price": "Taxă de adopție (RON)",
+        "min": "Min",
+        "max": "Max",
+        "sortBy": "Sortează după",
+        "noMatches": "Niciun animal nu corespunde filtrelor alese.",
+        "ageGroups": {
+            "young": "Pui (sub 1 an)",
+            "adult": "Adult (1-7 ani)",
+            "senior": "Senior (peste 7 ani)"
+        },
+        "sort": {
+            "newest": "Cele mai noi",
+            "oldest": "Cele mai vechi",
+            "priceAsc": "Preț crescător",
+            "priceDesc": "Preț descrescător",
+            "nameAsc": "Nume: A - Z",
+            "ageAsc": "Cei mai tineri"
+        }
     },
     "petDetails": {
         "type": "Tip",
@@ -46,13 +72,33 @@
         "shelterDate": "Data adăpostirii",
         "neutered": "Sterilizat",
         "vaccinated": "Vaccinat",
-        "about": "Despre"
+        "about": "Despre",
+        "adoptionFee": "Taxă de adopție",
+        "showMedia": "Arată poza {{index}}"
     },
     "enums": {
-        "type": { "Dog": "Câine", "Cat": "Pisică", "Rabbit": "Iepure", "Bird": "Pasăre", "Other": "Altul" },
-        "sex": { "Male": "Mascul", "Female": "Femelă" },
-        "size": { "Small": "Mic", "Medium": "Mediu", "Large": "Mare" },
-        "yesNo": { "Yes": "Da", "No": "Nu", "Unknown": "Necunoscut" }
+        "type": {
+            "Dog": "Câine",
+            "Cat": "Pisică",
+            "Rabbit": "Iepure",
+            "Bird": "Pasăre",
+            "Other": "Altul"
+        },
+        "sex": {
+            "Male": "Mascul",
+            "Female": "Femelă",
+            "Unknown": "Necunoscut"
+        },
+        "size": {
+            "Small": "Mic",
+            "Medium": "Mediu",
+            "Large": "Mare"
+        },
+        "yesNo": {
+            "Yes": "Da",
+            "No": "Nu",
+            "Unknown": "Necunoscut"
+        }
     },
     "age": {
         "months_one": "{{count}} lună",
@@ -61,16 +107,20 @@
         "years_one": "{{count}} an",
         "years_few": "{{count}} ani",
         "years_other": "{{count}} de ani",
-        "yearsAndMonths": "{{years}} și {{months}}"
+        "yearsAndMonths": "{{years}} și {{months}}",
+        "unknown": "Vârstă necunoscută"
     },
     "pet": {
         "viewDetails": "Vezi detalii",
         "addToCart": "Adaugă în coș",
-        "favourite": "Adaugă la favorite"
+        "favourite": "Adaugă la favorite",
+        "unfavourite": "Scoate de la favorite",
+        "inCart": "În coș"
     },
     "footer": {
         "tagline": "Fiecare animal merită o casă iubitoare.",
-        "copyright": "© {{year}} Pet Alliance. Toate drepturile rezervate."
+        "copyright": "© {{year}} Pet Alliance. Toate drepturile rezervate.",
+        "links": "Linkuri utile"
     },
     "navbar": {
         "search": "Începe o căutare nouă",
@@ -101,7 +151,11 @@
         "profilePictureAlt": "Poza de profil",
         "changePicture": "Schimbă poza",
         "removePicture": "Șterge poza",
-        "passwordMismatch": "Parolele noi nu coincid"
+        "passwordMismatch": "Parolele noi nu coincid",
+        "language": "Limbă",
+        "profileHint": "Numele și datele tale de contact.",
+        "securityHint": "Folosește minimum 8 caractere. Celelalte dispozitive vor fi deconectate.",
+        "passwordChanged": "Parola a fost schimbată"
     },
     "cart": {
         "title": "Coșul tău",
@@ -110,13 +164,10 @@
         "age": "Vârstă",
         "total": "Total taxă de adopție",
         "checkout": "Plătește și adoptă",
-        "redirecting": "Se redirecționează către plată..."
-    },
-    "captcha": {
-        "label": "Cod de securitate",
-        "alt": "Imagine de verificare CAPTCHA",
-        "placeholder": "Introdu cele 5 caractere",
-        "refresh": "Cod nou"
+        "redirecting": "Se redirecționează către plată...",
+        "pets_one": "{{count}} animal",
+        "pets_few": "{{count}} animale",
+        "pets_other": "{{count}} de animale"
     },
     "payment": {
         "confirming": "Se confirmă plata...",
@@ -136,7 +187,11 @@
         "status": {
             "Paid": "Plătită",
             "Cancelled": "Anulată"
-        }
+        },
+        "cancel": "Anulează comanda",
+        "confirmCancel": "Anulezi comanda #{{id}}? Animalele vor redeveni disponibile pentru adopție.",
+        "cancelled": "Comanda #{{id}} a fost anulată",
+        "customer": "Client"
     },
     "favourite": {
         "title": "Favoritele tale",
@@ -157,15 +212,34 @@
         "edit": "Editează",
         "addPet": "Adaugă animal",
         "editPet": "Editează animal",
-        "imageUrl": "URL imagine principală",
         "save": "Salvează",
         "cancel": "Anulează",
-        "confirmDelete": "Sigur vrei să ștergi animalul {{name}}?"
+        "confirmDelete": "Sigur vrei să ștergi animalul {{name}}?",
+        "price": "Taxă de adopție",
+        "media": "Poze și videoclipuri",
+        "mediaHint": "JPG, PNG, WEBP sau MP4, maximum 12 MB fiecare. Alege o poză ca imagine principală.",
+        "mainImage": "Imagine principală",
+        "setMain": "Principală",
+        "video": "Video",
+        "moveLeft": "Mută la stânga",
+        "moveRight": "Mută la dreapta",
+        "removeMedia": "Șterge",
+        "uploadMedia": "Încarcă fișiere",
+        "uploading_one": "Se încarcă {{count}} fișier...",
+        "uploading_few": "Se încarcă {{count}} fișiere...",
+        "uploading_other": "Se încarcă {{count}} de fișiere...",
+        "mediaUrlPlaceholder": "sau lipește un URL de imagine/video",
+        "addUrl": "Adaugă URL",
+        "birthDateUnknown": "Data nașterii necunoscută",
+        "birthDateRequired": "Alege data nașterii sau bifează că este necunoscută.",
+        "searchPlaceholder": "Caută animale după nume sau rasă",
+        "saved": "{{name}} a fost salvat",
+        "deleted": "{{name}} a fost șters"
     },
     "errors": {
         "BadEmail": "Adresa de email nu este validă.",
         "BadPhone": "Telefonul trebuie să fie în format internațional, ex: +40712345678.",
-        "BadPassword": "Parola trebuie să aibă între 8 și 100 de caractere.",
+        "BadPassword": "Parola trebuie să aibă minimum 8 caractere și maximum 72 de octeți.",
         "BadName": "Prenumele și numele sunt obligatorii.",
         "EmailTaken": "Există deja un cont cu acest email.",
         "PhoneTaken": "Există deja un cont cu acest număr de telefon.",
@@ -182,7 +256,7 @@
         "AlreadyInFavourites": "Acest animal este deja în favorite.",
         "NotInFavourites": "Animalul nu este în favorite.",
         "MustBeLoggedIn": "Trebuie să fii autentificat pentru a efectua această acțiune.",
-        "CaptchaFailed": "Codul de securitate este greșit sau a expirat.",
+        "CaptchaFailed": "Verificarea de securitate a eșuat. Încearcă din nou.",
         "InvalidCsrfToken": "Token-ul de securitate a expirat. Încearcă din nou.",
         "BadFileSize": "Fișierul trebuie să aibă cel mult 12 MB.",
         "BadFileFormat": "Sunt acceptate doar fișiere .jpg, .jpeg și .png.",
@@ -190,6 +264,103 @@
         "CartEmpty": "Coșul tău este gol.",
         "PaymentFailed": "Plata nu a putut fi inițiată. Încearcă din nou.",
         "PaymentNotCompleted": "Plata nu a fost finalizată.",
-        "BadPetData": "Completează corect toate câmpurile obligatorii ale animalului."
+        "BadPetData": "Completează corect toate câmpurile obligatorii ale animalului.",
+        "BadPrice": "Taxa de adopție trebuie să fie un număr pozitiv.",
+        "MediaRequired": "Adaugă cel puțin o poză a animalului.",
+        "TooManyMedia": "Un animal poate avea cel mult 20 de poze și videoclipuri.",
+        "BadMediaUrl": "Unul dintre URL-urile media nu este valid.",
+        "CoverRequired": "Alege o imagine principală pentru animal.",
+        "CoverMustBeImage": "Imaginea principală trebuie să fie o poză, nu un videoclip.",
+        "BadMediaFormat": "Sunt acceptate doar fișiere .jpg, .jpeg, .png, .webp și .mp4.",
+        "BadMediaSize": "Fiecare fișier poate avea cel mult 12 MB.",
+        "InvalidMedia": "Fișierul nu este o imagine sau un videoclip valid ori conține date ascunse.",
+        "PetUnavailable": "Unul dintre animale nu mai este disponibil.",
+        "CaptchaUnavailable": "Verificarea de securitate nu s-a putut încărca. Reîncarcă pagina.",
+        "TooManyRequests": "Prea multe încercări. Așteaptă un minut și încearcă din nou.",
+        "PetHasOrders": "Acest animal apare în comenzi și nu poate fi șters.",
+        "BadDates": "Verifică datele: nu pot fi în viitor, iar nașterea trebuie să fie înainte de adăpostire.",
+        "OrderNotFound": "Comanda nu a fost găsită.",
+        "OrderAlreadyCancelled": "Comanda este deja anulată.",
+        "UserNotFound": "Utilizatorul nu a fost găsit.",
+        "BadAppointmentDuration": "Alege 15 minute, 30 de minute sau o oră.",
+        "BadAppointmentDate": "Programările se pot face de mâine până la 60 de zile în avans.",
+        "AppointmentClosedDay": "Adăpostul este închis în ziua aceea.",
+        "BadAppointmentTime": "Ora aleasă este în afara programului.",
+        "AppointmentTaken": "Cineva tocmai a rezervat ora aceasta. Alege alta."
+    },
+    "nav": {
+        "home": "Acasă",
+        "allPets": "Toate animalele",
+        "contact": "Contact"
+    },
+    "toast": {
+        "addedToFavourites": "{{name}} a fost adăugat la favorite",
+        "removedFromFavourites": "{{name}} a fost scos de la favorite",
+        "addedToCart": "{{name}} a fost adăugat în coș",
+        "removedFromCart": "{{name}} a fost scos din coș",
+        "contactOpened": "Aplicația de email a fost deschisă cu mesajul tău",
+        "close": "Închide notificarea"
+    },
+    "contact": {
+        "title": "Contactează-ne",
+        "subtitle": "Ai o întrebare despre o adopție sau vrei să vizitezi adăpostul? Scrie-ne și îți răspundem cât mai repede.",
+        "email": "Email",
+        "phone": "Telefon",
+        "address": "Adresă",
+        "hours": "Program",
+        "hoursWeek": "Luni - Vineri: 09:00 - 18:00",
+        "hoursWeekend": "Sâmbătă: 10:00 - 14:00",
+        "formTitle": "Trimite-ne un mesaj",
+        "name": "Nume",
+        "subject": "Subiect",
+        "message": "Mesaj",
+        "send": "Trimite mesajul",
+        "defaultSubject": "Mesaj de pe site-ul Pet Alliance"
+    },
+    "search": {
+        "noResults": "Niciun animal găsit.",
+        "viewAll": "Vezi toate rezultatele pentru \"{{query}}\""
+    },
+    "pagination": {
+        "label": "Paginare",
+        "previous": "Pagina anterioară",
+        "next": "Pagina următoare"
+    },
+    "adminUser": {
+        "info": "Datele utilizatorului",
+        "activity": "Activitate",
+        "role": "Rol",
+        "roles": {
+            "User": "Utilizator",
+            "Admin": "Administrator"
+        },
+        "createdAt": "Cont creat",
+        "id": "ID utilizator",
+        "orders": "Comenzi",
+        "cancelledOrders": "Comenzi anulate",
+        "totalSpent": "Total plătit",
+        "favourites": "Favorite",
+        "cart": "În coș",
+        "orderHistory": "Istoric comenzi"
+    },
+    "carousel": {
+        "previous": "Anterior",
+        "next": "Următor",
+        "goTo": "Arată elementul {{index}}"
+    },
+    "appointment": {
+        "title": "Programare pentru vizită",
+        "hint": "Alege când vii la adăpost să cunoști animalul și să finalizezi adopția.",
+        "date": "Ziua",
+        "duration": "Cât timp îți trebuie",
+        "time": "Ora",
+        "minutes": "{{count}} min",
+        "oneHour": "1 oră",
+        "closed": "Duminica adăpostul este închis. Alege altă zi.",
+        "noSlots": "Nu mai sunt ore libere în ziua aceasta.",
+        "taken": "Deja ocupat",
+        "summary": "{{date}}, {{start}} – {{end}}",
+        "required": "Alege ziua și ora vizitei.",
+        "orderLabel": "Vizită: {{date}} la ora {{time}} ({{count}} min)"
     }
 }

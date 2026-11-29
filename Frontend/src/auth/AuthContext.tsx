@@ -32,7 +32,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         window.fetch = async (...args) => {
             const res = await originalFetch(...args)
 
-            const url = typeof args[0] === 'string' ? args[0] : args[0] instanceof Request ? args[0].url : args[0].toString()
+            const url =
+                typeof args[0] === 'string'
+                    ? args[0]
+                    : args[0] instanceof Request
+                      ? args[0].url
+                      : args[0].toString()
             if (res.status === 401 && !url.includes('/api/auth/login')) {
                 setUser(null)
             }
@@ -55,7 +60,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         if (!user) return
 
-        const check = () => { fetch('/api/auth/me') }
+        const check = () => {
+            fetch('/api/auth/me')
+        }
         const id = setInterval(check, 60_000)
         const onVisible = () => {
             if (document.visibilityState === 'visible') check()
@@ -79,7 +86,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     return (
-        <AuthContext.Provider value={{ user, loading, setUser, logout, refreshProfilePic, profilePicVersion }}>
+        <AuthContext.Provider
+            value={{ user, loading, setUser, logout, refreshProfilePic, profilePicVersion }}
+        >
             {children}
         </AuthContext.Provider>
     )

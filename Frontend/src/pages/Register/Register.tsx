@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
-import { translate } from '@/i18n/translate.ts'
+import { translate } from '@/i18n/translate'
 import { apiFetch } from '@/api/apiFetch'
-import { getErrorMessage } from '@/api/errors.ts'
-import Captcha from '@/components/Captcha/Captcha'
+import { toastConnectionError, toastResponseError } from '@/api/errors'
+import { toast } from '@/components/Toast/Toast'
+import Turnstile from '@/components/Turnstile/Turnstile'
 
 import '../Login/Login.css'
 import './Register.css'
@@ -20,10 +21,8 @@ function Register() {
         password: '',
         confirmPassword: '',
     })
-    const [captchaId, setCaptchaId] = useState('')
-    const [captchaAnswer, setCaptchaAnswer] = useState('')
-    const [captchaRefresh, setCaptchaRefresh] = useState(0)
-    const [error, setError] = useState<string | null>(null)
+    const [token, setToken] = useState<string | null>(null)
+    const [resetKey, setResetKey] = useState(0)
     const [loading, setLoading] = useState(false)
 
     function update(field: keyof typeof form) {
@@ -33,10 +32,10 @@ function Register() {
 
     async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
         e.preventDefault()
-        setError(null)
+        if (!token) return
 
         if (form.password !== form.confirmPassword) {
-            setError(translate('errors.PasswordsDontMatch'))
+            toast.error(translate('errors.PasswordsDontMatch'))
             return
         }
 
@@ -47,18 +46,20 @@ function Register() {
             const res = await apiFetch('/api/auth/register', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ ...payload, captchaId, captchaAnswer }),
+                body: JSON.stringify({ ...payload, turnstileToken: token }),
             })
 
             if (!res.ok) {
-                setError(await getErrorMessage(res))
-                setCaptchaRefresh((n) => n + 1)
+                await toastResponseError(res)
+                setResetKey((n) => n + 1)
                 return
             }
 
+            toast.success(translate('register.success'))
             navigate('/login')
         } catch {
-            setError(translate('errors.NoConnection'))
+            toastConnectionError()
+            setResetKey((n) => n + 1)
         } finally {
             setLoading(false)
         }
@@ -101,6 +102,7 @@ function Register() {
                         value={form.email}
                         onChange={update('email')}
                         autoComplete='email'
+                        maxLength={254}
                         required
                     />
                 </label>
@@ -127,6 +129,7 @@ function Register() {
                         onChange={update('password')}
                         autoComplete='new-password'
                         minLength={8}
+                        maxLength={72}
                         required
                     />
                 </label>
@@ -139,25 +142,20 @@ function Register() {
                         onChange={update('confirmPassword')}
                         autoComplete='new-password'
                         minLength={8}
+                        maxLength={72}
                         required
                     />
                 </label>
 
-                <Captcha
-                    value={captchaAnswer}
-                    onChange={setCaptchaAnswer}
-                    onIdChange={setCaptchaId}
-                    refreshKey={captchaRefresh}
-                />
+                <Turnstile onToken={setToken} resetKey={resetKey} />
 
-                {error && <p className='login-error'>{error}</p>}
-
-                <button className='login-button' type='submit' disabled={loading}>
+                <button className='login-button' type='submit' disabled={loading || !token}>
                     {loading ? translate('register.submitting') : translate('register.submit')}
                 </button>
 
                 <p className='login-footer'>
-                    {translate('register.haveAccount')} <Link to='/login'>{translate('register.logIn')}</Link>
+                    {translate('register.haveAccount')}{' '}
+                    <Link to='/login'>{translate('register.logIn')}</Link>
                 </p>
             </form>
         </div>

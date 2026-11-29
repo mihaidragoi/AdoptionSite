@@ -1,8 +1,5 @@
 using Microsoft.AspNetCore.Antiforgery;
 
-// Protectie CSRF (Cross-Site Request Forgery).
-// Pentru orice cerere care modifica date (POST, PUT, DELETE) pe /api, verificam
-// cookie-ul de antiforgery + header-ul X-CSRF-TOKEN.
 public class CsrfMiddleware(RequestDelegate next)
 {
     public async Task InvokeAsync(HttpContext context, IAntiforgery antiforgery)

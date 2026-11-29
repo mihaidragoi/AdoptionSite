@@ -1,33 +1,41 @@
+using System.Globalization;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-public class PaymentService(Db db, HttpClient http, IConfiguration config)
+public class PaymentService(Db db, HttpClient http, IConfiguration config, AppointmentService appointments)
 {
     private const string StripeSessionsUrl = "https://api.stripe.com/v1/checkout/sessions";
 
-    public const long AdoptionFee = 10000; // 10000 bani = 100 RON
     public const string Currency = "ron";
 
-    public async Task<Result<string>> CreateCheckoutSession(int userId)
+    public async Task<Result<string>> CreateCheckoutSession(int userId, CheckoutDto dto)
     {
+        if (!AppointmentService.TryCreate(dto.Date, dto.Time, dto.Minutes, out var appointment))
+            return Result<string>.Failure("BadAppointmentTime");
+
+        var appointmentError = AppointmentService.Validate(appointment);
+        if (appointmentError is not null)
+            return Result<string>.Failure(appointmentError);
+
+        if (!await appointments.IsFree(appointment))
+            return Result<string>.Failure("AppointmentTaken");
+
         var pets = await db.CartItems
             .Where(c => c.UserId == userId && c.Pet.AdoptedDate == null)
-            .Select(c => new { c.PetId, c.Pet.Name })
+            .Select(c => new { c.PetId, c.Pet.Name, c.Pet.Price })
             .ToListAsync();
 
         if (pets.Count == 0)
             return Result<string>.Failure("CartEmpty");
 
-        var frontendUrl = config["App:FrontendUrl"] ?? "http://localhost:5173";
         var secretKey = config["Stripe:SecretKey"];
-
         if (string.IsNullOrWhiteSpace(secretKey))
-        {
-            var demoSessionId = $"demo_{userId}_{Guid.NewGuid():N}_{string.Join("-", pets.Select(p => p.PetId))}";
-            return Result<string>.Success($"{frontendUrl}/payment/success?session_id={demoSessionId}");
-        }
+            return Result<string>.Failure("PaymentFailed");
+
+        var frontendUrl = config["App:FrontendUrl"] ?? "http://localhost:5173";
+        var items = string.Join(",", pets.Select(p => $"{p.PetId}:{p.Price.ToString(CultureInfo.InvariantCulture)}"));
 
         var form = new List<KeyValuePair<string, string>>
         {
@@ -35,14 +43,16 @@ public class PaymentService(Db db, HttpClient http, IConfiguration config)
             new("client_reference_id", userId.ToString()),
             new("success_url", $"{frontendUrl}/payment/success?session_id={{CHECKOUT_SESSION_ID}}"),
             new("cancel_url", $"{frontendUrl}/cart"),
-            new("metadata[petIds]", string.Join(",", pets.Select(p => p.PetId)))
+            new("metadata[items]", items),
+            new("metadata[appointment]", $"{dto.Date}T{dto.Time}"),
+            new("metadata[minutes]", appointment.Minutes.ToString(CultureInfo.InvariantCulture))
         };
 
         for (var i = 0; i < pets.Count; i++)
         {
             form.Add(new($"line_items[{i}][quantity]", "1"));
             form.Add(new($"line_items[{i}][price_data][currency]", Currency));
-            form.Add(new($"line_items[{i}][price_data][unit_amount]", AdoptionFee.ToString()));
+            form.Add(new($"line_items[{i}][price_data][unit_amount]", ((long)Math.Round(pets[i].Price * 100m)).ToString()));
             form.Add(new($"line_items[{i}][price_data][product_data][name]", $"Adoption fee - {pets[i].Name}"));
         }
 
@@ -64,74 +74,68 @@ public class PaymentService(Db db, HttpClient http, IConfiguration config)
                 ? Result<string>.Failure("PaymentFailed")
                 : Result<string>.Success(url);
         }
-        catch (HttpRequestException)
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or KeyNotFoundException or JsonException)
         {
             return Result<string>.Failure("PaymentFailed");
         }
     }
 
-    public async Task<Result<bool>> ConfirmPayment(int userId, string sessionId)
+    public async Task<Result<bool>> ConfirmPayment(int userId, string? sessionId)
     {
-        if (string.IsNullOrWhiteSpace(sessionId))
+        if (string.IsNullOrWhiteSpace(sessionId) || sessionId.Length > 200)
             return Result<bool>.Failure("PaymentFailed");
 
         var existing = await FindOrderResult(userId, sessionId);
         if (existing != null)
             return existing;
 
-        List<int> petIds;
         var secretKey = config["Stripe:SecretKey"];
+        if (string.IsNullOrWhiteSpace(secretKey))
+            return Result<bool>.Failure("PaymentFailed");
 
-        if (sessionId.StartsWith("demo_") && string.IsNullOrWhiteSpace(secretKey))
+        Dictionary<int, decimal> prices;
+        Appointment? appointment = null;
+
+        try
         {
-            var parts = sessionId.Split('_');
-            if (parts.Length != 4 || parts[1] != userId.ToString())
-                return Result<bool>.Failure("PaymentNotCompleted");
+            using var req = new HttpRequestMessage(HttpMethod.Get, $"{StripeSessionsUrl}/{Uri.EscapeDataString(sessionId)}");
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", secretKey);
 
-            var parsed = parts[3].Split('-').Select(s => int.TryParse(s, out var id) ? id : (int?)null).ToList();
-            if (parsed.Count == 0 || parsed.Any(i => i == null))
-                return Result<bool>.Failure("PaymentNotCompleted");
-
-            petIds = parsed.Select(i => i!.Value).ToList();
-        }
-        else
-        {
-            try
-            {
-                using var req = new HttpRequestMessage(HttpMethod.Get, $"{StripeSessionsUrl}/{Uri.EscapeDataString(sessionId)}");
-                req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", secretKey);
-
-                var res = await http.SendAsync(req);
-                if (!res.IsSuccessStatusCode)
-                    return Result<bool>.Failure("PaymentFailed");
-
-                using var doc = await JsonDocument.ParseAsync(await res.Content.ReadAsStreamAsync());
-                var root = doc.RootElement;
-
-                var refId = root.GetProperty("client_reference_id").GetString();
-                var status = root.GetProperty("payment_status").GetString();
-                if (refId != userId.ToString() || status != "paid")
-                    return Result<bool>.Failure("PaymentNotCompleted");
-
-                var rawIds = root.GetProperty("metadata").GetProperty("petIds").GetString() ?? "";
-                petIds = rawIds.Split(',', StringSplitOptions.RemoveEmptyEntries)
-                    .Select(s => int.TryParse(s, out var id) ? id : (int?)null)
-                    .Where(i => i != null)
-                    .Select(i => i!.Value)
-                    .ToList();
-            }
-            catch (Exception ex) when (ex is HttpRequestException or KeyNotFoundException or JsonException)
-            {
+            var res = await http.SendAsync(req);
+            if (!res.IsSuccessStatusCode)
                 return Result<bool>.Failure("PaymentFailed");
+
+            using var doc = await JsonDocument.ParseAsync(await res.Content.ReadAsStreamAsync());
+            var root = doc.RootElement;
+
+            var refId = root.GetProperty("client_reference_id").GetString();
+            var status = root.GetProperty("payment_status").GetString();
+            if (refId != userId.ToString() || status != "paid")
+                return Result<bool>.Failure("PaymentNotCompleted");
+
+            var rawItems = root.GetProperty("metadata").GetProperty("items").GetString() ?? "";
+            prices = ParseItems(rawItems);
+
+            var metadata = root.GetProperty("metadata");
+            if (metadata.TryGetProperty("appointment", out var rawAppointment)
+                && metadata.TryGetProperty("minutes", out var rawMinutes)
+                && int.TryParse(rawMinutes.GetString(), NumberStyles.None, CultureInfo.InvariantCulture, out var minutes))
+            {
+                var parts = (rawAppointment.GetString() ?? "").Split('T');
+                if (parts.Length == 2 && AppointmentService.TryCreate(parts[0], parts[1], minutes, out var parsed))
+                    appointment = parsed;
             }
         }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or KeyNotFoundException or InvalidOperationException or JsonException)
+        {
+            return Result<bool>.Failure("PaymentFailed");
+        }
 
-        petIds = petIds.Distinct().ToList();
-        if (petIds.Count == 0)
+        if (prices.Count == 0)
             return Result<bool>.Failure("PaymentNotCompleted");
 
+        var petIds = prices.Keys.ToList();
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
-        var unitPrice = AdoptionFee / 100m;
 
         await using var tx = await db.Database.BeginTransactionAsync();
 
@@ -140,11 +144,14 @@ public class PaymentService(Db db, HttpClient http, IConfiguration config)
             UserId = userId,
             StripeSessionId = sessionId,
             Status = OrderStatus.Paid,
-            TotalAmount = petIds.Count * unitPrice,
-            Items = petIds.Select(id => new OrderItem
+            TotalAmount = prices.Values.Sum(),
+            AppointmentDate = appointment?.Date,
+            AppointmentTime = appointment?.Time,
+            AppointmentMinutes = appointment?.Minutes,
+            Items = prices.Select(p => new OrderItem
             {
-                PetId = id,
-                UnitPrice = unitPrice
+                PetId = p.Key,
+                UnitPrice = p.Value
             }).ToList()
         };
 
@@ -187,6 +194,20 @@ public class PaymentService(Db db, HttpClient http, IConfiguration config)
 
         await tx.CommitAsync();
         return Result<bool>.Success(true);
+    }
+
+    private static Dictionary<int, decimal> ParseItems(string raw)
+    {
+        var result = new Dictionary<int, decimal>();
+        foreach (var part in raw.Split(',', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var pieces = part.Split(':');
+            if (pieces.Length == 2
+                && int.TryParse(pieces[0], NumberStyles.None, CultureInfo.InvariantCulture, out var id)
+                && decimal.TryParse(pieces[1], NumberStyles.Number, CultureInfo.InvariantCulture, out var price))
+                result[id] = price;
+        }
+        return result;
     }
 
     private async Task<Result<bool>?> FindOrderResult(int userId, string sessionId)

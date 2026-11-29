@@ -3,10 +3,9 @@ import { Link, useNavigate } from 'react-router-dom'
 
 import { translate } from '@/i18n/translate'
 import { apiFetch, resetCsrfToken } from '@/api/apiFetch'
-import { getErrorMessage } from '@/api/errors.ts'
-import Captcha from '@/components/Captcha/Captcha'
-
-import { useAuth } from '@/auth/AuthContext.tsx'
+import { toastConnectionError, toastResponseError } from '@/api/errors'
+import { useAuth } from '@/context/AuthContext'
+import Turnstile from '@/components/Turnstile/Turnstile'
 
 import './Login.css'
 
@@ -16,28 +15,25 @@ function Login() {
 
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
-    const [captchaId, setCaptchaId] = useState('')
-    const [captchaAnswer, setCaptchaAnswer] = useState('')
-    const [captchaRefresh, setCaptchaRefresh] = useState(0)
-    const [error, setError] = useState<string | null>(null)
+    const [token, setToken] = useState<string | null>(null)
+    const [resetKey, setResetKey] = useState(0)
     const [loading, setLoading] = useState(false)
 
     async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
         e.preventDefault()
+        if (!token) return
 
-        setError(null)
         setLoading(true)
-
         try {
             const res = await apiFetch('/api/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password, captchaId, captchaAnswer }),
+                body: JSON.stringify({ email, password, turnstileToken: token }),
             })
 
             if (!res.ok) {
-                setError(await getErrorMessage(res))
-                setCaptchaRefresh((n) => n + 1)
+                await toastResponseError(res)
+                setResetKey((n) => n + 1)
                 return
             }
 
@@ -45,7 +41,8 @@ function Login() {
             setUser(await res.json())
             navigate('/')
         } catch {
-            setError(translate('errors.NoConnection'))
+            toastConnectionError()
+            setResetKey((n) => n + 1)
         } finally {
             setLoading(false)
         }
@@ -64,6 +61,7 @@ function Login() {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         autoComplete='email'
+                        maxLength={254}
                         required
                     />
                 </label>
@@ -75,25 +73,20 @@ function Login() {
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         autoComplete='current-password'
+                        maxLength={200}
                         required
                     />
                 </label>
 
-                <Captcha
-                    value={captchaAnswer}
-                    onChange={setCaptchaAnswer}
-                    onIdChange={setCaptchaId}
-                    refreshKey={captchaRefresh}
-                />
+                <Turnstile onToken={setToken} resetKey={resetKey} />
 
-                {error && <p className='login-error'>{error}</p>}
-
-                <button className='login-button' type='submit' disabled={loading}>
+                <button className='login-button' type='submit' disabled={loading || !token}>
                     {loading ? translate('login.submitting') : translate('login.submit')}
                 </button>
 
                 <p className='login-footer'>
-                    {translate('login.noAccount')} <Link to='/register'>{translate('login.register')}</Link>
+                    {translate('login.noAccount')}{' '}
+                    <Link to='/register'>{translate('login.register')}</Link>
                 </p>
             </form>
         </div>

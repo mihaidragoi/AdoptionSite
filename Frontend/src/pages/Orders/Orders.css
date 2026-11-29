@@ -157,6 +157,40 @@
     opacity: 0.85;
 }
 
+.order-user a {
+    color: var(--color-primary);
+    font-weight: 700;
+}
+
+.order-total,
+.order-item-price {
+    overflow-wrap: anywhere;
+}
+
+.order-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(128, 128, 128, 0.2);
+}
+
+.order-cancel {
+    padding: 0.5rem 1.1rem;
+    border: 1px solid #c0392b;
+    border-radius: 999px;
+    background: transparent;
+    color: #c0392b;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.order-cancel:hover {
+    background: #c0392b;
+    color: #fff;
+}
+
 @media (max-width: 600px) {
     .order-card-header {
         flex-direction: column;
@@ -166,4 +200,12 @@
         width: 100%;
         justify-content: space-between;
     }
+}
+
+.order-appointment {
+    margin: 1rem 0 0;
+    padding: 0.6rem 0.8rem;
+    border-radius: 0.6rem;
+    background: rgba(139, 170, 173, 0.18);
+    font-weight: 700;
 }

@@ -6,9 +6,21 @@
     animation: spinner-rotate 0.8s linear infinite;
 }
 
-.spinner-sm { width: 1rem;   height: 1rem;   border-width: 2px; }
-.spinner-md { width: 2rem;   height: 2rem;   border-width: 3px; }
-.spinner-lg { width: 3.5rem; height: 3.5rem; border-width: 4px; }
+.spinner-sm {
+    width: 1rem;
+    height: 1rem;
+    border-width: 2px;
+}
+.spinner-md {
+    width: 2rem;
+    height: 2rem;
+    border-width: 3px;
+}
+.spinner-lg {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-width: 4px;
+}
 
 .spinner-page {
     display: flex;
@@ -18,7 +30,9 @@
 }
 
 @keyframes spinner-rotate {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

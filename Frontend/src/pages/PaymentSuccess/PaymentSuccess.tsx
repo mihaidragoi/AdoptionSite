@@ -3,8 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom'
 
 import { apiFetch } from '@/api/apiFetch'
 import { getErrorMessage } from '@/api/errors'
-import { useCart } from '@/cart/CartContext'
+import { useCart } from '@/context/CartContext'
 import { translate } from '@/i18n/translate'
+import { toast } from '@/components/Toast/Toast'
 
 import './PaymentSuccess.css'
 
@@ -26,14 +27,14 @@ function confirmOnce(sessionId: string) {
 function PaymentSuccess() {
     const [params] = useSearchParams()
     const { clearCart } = useCart()
-    const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading')
-    const [error, setError] = useState<string | null>(null)
     const sessionId = params.get('session_id')
+    const [status, setStatus] = useState<'loading' | 'success' | 'error'>(
+        sessionId ? 'loading' : 'error',
+    )
 
     useEffect(() => {
         if (!sessionId) {
-            setStatus('error')
-            setError(translate('errors.PaymentFailed'))
+            toast.error(translate('errors.PaymentFailed'))
             return
         }
 
@@ -42,12 +43,11 @@ function PaymentSuccess() {
         async function confirm(id: string) {
             try {
                 const res = await confirmOnce(id)
-
                 if (!active) return
 
                 if (!res.ok) {
                     setStatus('error')
-                    setError(await getErrorMessage(res.clone()))
+                    toast.error(await getErrorMessage(res.clone()))
                     return
                 }
 
@@ -56,12 +56,11 @@ function PaymentSuccess() {
             } catch {
                 if (!active) return
                 setStatus('error')
-                setError(translate('errors.NoConnection'))
+                toast.error(translate('errors.NoConnection'))
             }
         }
 
         confirm(sessionId)
-
         return () => {
             active = false
         }
@@ -85,7 +84,6 @@ function PaymentSuccess() {
                 {status === 'error' && (
                     <>
                         <h1>{translate('payment.errorTitle')}</h1>
-                        <p className='payment-error'>{error}</p>
                         <Link to='/cart' className='payment-link'>
                             {translate('payment.backCart')}
                         </Link>

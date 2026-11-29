@@ -10,15 +10,11 @@ public record OrderDto(
     DateTime CreatedAt,
     string Status,
     decimal TotalAmount,
-    List<OrderItemDto> Items
-);
-
-public record AdminOrderDto(
-    int Id,
-    DateTime CreatedAt,
-    string Status,
-    decimal TotalAmount,
+    int UserId,
     string UserName,
     string UserEmail,
+    DateOnly? AppointmentDate,
+    TimeOnly? AppointmentTime,
+    int? AppointmentMinutes,
     List<OrderItemDto> Items
 );

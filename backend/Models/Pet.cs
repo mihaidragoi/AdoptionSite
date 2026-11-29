@@ -24,6 +24,8 @@ public class Pet
 
     public string Description { get; set; } = "";
 
+    public decimal Price { get; set; } = 100m;
+
     public HealthStatus IsNeutered { get; set; }
     public HealthStatus IsVaccinated { get; set; }
 

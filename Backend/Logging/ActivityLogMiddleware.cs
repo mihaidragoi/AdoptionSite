@@ -1,7 +1,5 @@
 using System.Security.Claims;
 
-// Jurnalizare: fiecare cerere facuta catre API este scrisa intr-un fisier de log
-// (logs/activity-AAAA-LL-ZZ.log), cu data, utilizatorul, IP-ul, actiunea si codul HTTP.
 public class ActivityLogMiddleware(RequestDelegate next, IWebHostEnvironment environment)
 {
     private static readonly SemaphoreSlim FileLock = new(1, 1);

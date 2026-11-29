@@ -1,9 +1,15 @@
-public record class PetDto(
+public record PetDto(
     int Id,
     string Name,
     DateOnly? BirthDate,
     string Description,
-    string? ImageUrl
+    string? ImageUrl,
+    decimal Price,
+    string Type,
+    string? Breed,
+    string Sex,
+    string Size,
+    DateOnly ShelterDate
 );
 
 public record PetMediaAdminDto(
@@ -28,6 +34,7 @@ public record PetAdminDto(
     string IsNeutered,
     string IsVaccinated,
     bool IsAdopted,
+    decimal Price,
     List<PetMediaAdminDto> Media
 );
 
@@ -49,7 +56,15 @@ public record PetDetailsUser(
     string Description,
     string IsNeutered,
     string IsVaccinated,
+    decimal Price,
+    bool IsAdopted,
     List<PetMediaUser> Media
+);
+
+public record SavePetMediaDto(
+    string Url,
+    string Type,
+    bool IsCover
 );
 
 public record SavePetDto(
@@ -64,5 +79,38 @@ public record SavePetDto(
     string Description,
     string IsNeutered,
     string IsVaccinated,
-    string? ImageUrl
+    decimal Price,
+    List<SavePetMediaDto> Media
+);
+
+public record UploadedMediaDto(string Url, string Type);
+
+public record PetSuggestionDto(
+    int Id,
+    string Name,
+    string? Breed,
+    string Type,
+    string? ImageUrl,
+    decimal Price
+);
+
+public record PetSearchQuery(
+    string? Q,
+    string? Types,
+    string? Sexes,
+    string? Sizes,
+    string? Ages,
+    decimal? MinPrice,
+    decimal? MaxPrice,
+    string? Sort,
+    int? Page,
+    int? PageSize
+);
+
+public record PetSearchResult(
+    List<PetDto> Items,
+    int Page,
+    int PageSize,
+    int TotalCount,
+    Dictionary<string, int> Counts
 );
