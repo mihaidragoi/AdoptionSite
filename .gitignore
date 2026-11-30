@@ -1,7 +1,8 @@
-# Frontend (React / Next.js)
+# Frontend (React / Vite)
 node_modules/
 .next/
 out/
+dist/
 build/
 .env*.local
 .env
@@ -10,18 +11,15 @@ yarn-debug.log*
 yarn-error.log*
 .eslintcache
 
-# Backend (Spring Boot / Java)
-target/
-build/
-.gradle/
-*.class
-*.jar
-*.war
-*.ear
+# Backend (.NET / C#)
+backend/bin/
+backend/obj/
+backend/uploads/
+backend/logs/
 *.log
-.apt_generated/
-.factorypath
-.springBeans
+
+# Arhive locale
+*.zip
 
 # IDEs și Sistem de Operare
 .idea/
@@ -30,7 +28,3 @@ build/
 .vscode/
 .DS_Store
 Thumbs.db
-
-backend/obj
-backend/bin
-backend/uploads
