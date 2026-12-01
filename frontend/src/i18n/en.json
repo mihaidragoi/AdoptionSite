@@ -357,5 +357,11 @@
         "summary": "{{date}}, {{start}} – {{end}}",
         "required": "Choose a day and an hour for your visit.",
         "orderLabel": "Visit: {{date}} at {{time}} ({{count}} min)"
+    },
+    "notFound": {
+        "title": "Page not found",
+        "message": "The page you are looking for does not exist or has been moved.",
+        "backHome": "Back home",
+        "browsePets": "Browse pets"
     }
 }

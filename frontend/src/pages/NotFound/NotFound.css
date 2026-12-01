@@ -1,0 +1,66 @@
+.not-found {
+    max-width: 560px;
+    margin: 4rem auto;
+    padding: 0 1rem;
+}
+
+.not-found-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+.not-found-code {
+    display: block;
+    font-size: 4rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--color-accent);
+    margin-bottom: 0.75rem;
+}
+
+.not-found-card h1 {
+    margin: 0 0 0.75rem;
+    font-size: 1.75rem;
+    color: var(--color-primary);
+}
+
+.not-found-card p {
+    margin: 0;
+    color: var(--color-muted);
+    line-height: 1.5;
+}
+
+.not-found-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+}
+
+.not-found-btn {
+    display: inline-block;
+    padding: 0.7rem 1.4rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: opacity 0.2s ease;
+}
+
+.not-found-btn:hover {
+    opacity: 0.9;
+}
+
+.not-found-btn-primary {
+    background: var(--color-primary);
+    color: #fff;
+}
+
+.not-found-btn-secondary {
+    background: var(--mint-cream);
+    color: var(--color-primary);
+    border: 1px solid var(--color-accent);
+}

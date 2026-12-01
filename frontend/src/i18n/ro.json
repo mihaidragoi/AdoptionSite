@@ -362,5 +362,11 @@
         "summary": "{{date}}, {{start}} – {{end}}",
         "required": "Alege ziua și ora vizitei.",
         "orderLabel": "Vizită: {{date}} la ora {{time}} ({{count}} min)"
+    },
+    "notFound": {
+        "title": "Pagina nu a fost găsită",
+        "message": "Adresa pe care o cauți nu există sau a fost mutată.",
+        "backHome": "Înapoi acasă",
+        "browsePets": "Vezi animalele"
     }
 }

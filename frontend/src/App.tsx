@@ -18,6 +18,7 @@ import PaymentSuccess from './pages/PaymentSuccess/PaymentSuccess.tsx'
 import ViewPets from './pages/ViewPets/ViewPets.tsx'
 import ViewPet from './pages/ViewPetDetails/ViewPet.tsx'
 import Contact from './pages/Contact/Contact.tsx'
+import NotFound from './pages/NotFound/NotFound.tsx'
 
 function App() {
     return (
@@ -48,6 +49,8 @@ function App() {
                         <Route path='/administratorSettings' element={<AdminSettings />} />
                         <Route path='/administratorSettings/users/:id' element={<AdminUser />} />
                     </Route>
+
+                    <Route path='*' element={<NotFound />} />
                 </Routes>
             </div>
             <Footer />
