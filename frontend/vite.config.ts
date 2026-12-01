@@ -22,12 +22,17 @@ export default defineConfig({
         },
     },
     server: {
+        allowedHosts: true,
         headers: securityHeaders,
         proxy: {
             '/api': 'http://localhost:5054',
         },
     },
     preview: {
+        allowedHosts: true,
         headers: securityHeaders,
+        proxy: {
+            '/api': 'http://localhost:5054',
+        },
     },
 })
